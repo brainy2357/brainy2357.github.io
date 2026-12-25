@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ko">
+  <title>세 번째 렌즈</title>
+  <subtitle>AI와 나감이와 다시 걷는 기록</subtitle>
+  <link rel="self" type="application/atom+xml" href="https://brainy2357.github.io/feed.xml"/>
+  <link rel="alternate" type="text/html" href="https://brainy2357.github.io/"/>
+  <id>https://brainy2357.github.io/</id>
+  <updated>2026-12-25T08:00:00+09:00</updated>
+  <author>
+    <name>최상민</name>
+    <uri>https://brainy2357.github.io/about/</uri>
+  </author>
+  <rights>© 2026 최상민</rights>
+  <!-- 새 글을 올리면 entry를 하나 더 추가하고, 위의 updated 날짜를 그 글의 날짜로 바꿉니다. -->
+  <entry>
+    <title>안경, 카메라, 그리고 AI — 나의 세 번째 렌즈</title>
+    <link rel="alternate" type="text/html" href="https://brainy2357.github.io/posts/2026-12-25-third-lens-template.html"/>
+    <id>https://brainy2357.github.io/posts/2026-12-25-third-lens-template.html</id>
+    <published>2026-12-25T08:00:00+09:00</published>
+    <updated>2026-12-25T08:00:00+09:00</updated>
+    <category term="세 번째 렌즈 · AI와 도구"/>
+    <summary type="text">세 번째 렌즈의 첫 글 틀입니다. 안경 렌즈와 카메라 렌즈로 세상을 보던 사람이 스크린리더와 AI라는 세 번째 렌즈를 만나 다시 걷기 시작한 이야기를 담았습니다.</summary>
+  </entry>
+</feed>

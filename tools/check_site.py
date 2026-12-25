@@ -1,0 +1,582 @@
+#!/usr/bin/env python3
+"""
+세 번째 렌즈(brainy2357.github.io) 정적 블로그 자동 점검 스크립트
+
+표준 라이브러리만 사용합니다. 실행:  python3 tools/check_site.py
+검사 항목:
+  · HTML: lang="ko", title·description·viewport, h1 정확히 1개, 헤딩 계층 건너뛰기 없음,
+    본문 바로가기 링크, 랜드마크(main·nav·article), aria-current="page",
+    aria-live 안내 영역, 버튼 type, 이미지 alt, 중복 id, tabindex 남용,
+    내부 상대 링크·앵커 실존, 링크 이름(금지 문구), CSS·JS·피드 연결
+  · CSS: :focus-visible 3px 외곽선, prefers-color-scheme, prefers-reduced-motion,
+    70ch 폭, line-height 1.75, 글자 크기 3단계, 색상 대비(WCAG AAA 7:1 지향)
+  · 파일: .nojekyll, 필수 파일, feed.xml(Atom), sitemap.xml, robots.txt
+  · 개인정보: 개인 이메일(@gmail.com, @naver.com)·휴대폰 번호 패턴이 없는지
+오류가 하나라도 있으면 종료 코드 1을 돌려줍니다.
+"""
+
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_URL = "https://brainy2357.github.io/"
+SITE_NAME = "세 번째 렌즈"
+MAIN_NAV_PAGES = {"index.html", "posts/index.html", "apps/index.html", "about/index.html"}
+BANNED_LINK_TEXTS = {"여기", "여기 클릭", "클릭", "더 보기", "더보기", "링크", "click here", "here"}
+REQUIRED_FILES = [
+    ".nojekyll",
+    "index.html",
+    "404.html",
+    "posts/index.html",
+    "posts/2026-12-25-third-lens-template.html",
+    "apps/index.html",
+    "about/index.html",
+    "assets/style.css",
+    "assets/a11y.js",
+    "feed.xml",
+    "sitemap.xml",
+    "robots.txt",
+    "README.md",
+    "accessibility-checklist.md",
+    "tools/check_site.py",
+]
+
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.html_attrs = {}
+        self.title_parts = []
+        self.in_title = False
+        self.metas = {}
+        self.links_rel = []        # (rel, href)
+        self.stylesheets = []
+        self.scripts = []
+        self.headings = []         # (level, text)
+        self.heading_stack = []
+        self.links = []            # dict(href, attrs, text)
+        self.link_stack = []
+        self.ids = []
+        self.nav_labels = []
+        self.articles = 0
+        self.main_attrs = None
+        self.live_polite = 0
+        self.buttons = []          # attrs dicts
+        self.img_missing_alt = 0
+        self.tabindex_entries = []  # (tag, value, id)
+        self.has_skip_link = False
+        self.canonicals = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            self.ids.append(a["id"])
+        if tag == "html":
+            self.html_attrs = a
+        elif tag == "title":
+            self.in_title = True
+        elif tag == "meta":
+            if "name" in a:
+                self.metas[a["name"].lower()] = a.get("content", "")
+            if "charset" in a:
+                self.metas["charset"] = a.get("charset", "")
+        elif tag == "link":
+            rel = (a.get("rel") or "").lower()
+            self.links_rel.append((rel, a.get("href")))
+            if "stylesheet" in rel and a.get("href"):
+                self.stylesheets.append(a["href"])
+            if "canonical" in rel and a.get("href"):
+                self.canonicals.append(a["href"])
+        elif tag == "script":
+            if a.get("src"):
+                self.scripts.append(a["src"])
+        elif tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self.heading_stack.append([int(tag[1]), []])
+        elif tag == "a":
+            self.link_stack.append({"href": a.get("href"), "attrs": a, "text": []})
+            cls = (a.get("class") or "").split()
+            if "skip-link" in cls and a.get("href") == "#main-content":
+                self.has_skip_link = True
+        elif tag == "nav":
+            self.nav_labels.append(a.get("aria-label") or "")
+        elif tag == "article":
+            self.articles += 1
+        elif tag == "main":
+            self.main_attrs = a
+        elif tag == "button":
+            self.buttons.append(a)
+        elif tag == "img":
+            if "alt" not in a:
+                self.img_missing_alt += 1
+        if a.get("aria-live") == "polite":
+            self.live_polite += 1
+        if "tabindex" in a:
+            self.tabindex_entries.append((tag, a.get("tabindex"), a.get("id")))
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+        elif tag in ("h1", "h2", "h3", "h4", "h5", "h6") and self.heading_stack:
+            level, parts = self.heading_stack.pop()
+            text = " ".join("".join(parts).split())
+            self.headings.append((level, text))
+        elif tag == "a" and self.link_stack:
+            link = self.link_stack.pop()
+            link["text"] = " ".join("".join(link["text"]).split())
+            self.links.append(link)
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title_parts.append(data)
+        if self.heading_stack:
+            self.heading_stack[-1][1].append(data)
+        if self.link_stack:
+            self.link_stack[-1]["text"].append(data)
+
+
+def resolve_internal(page_rel, href):
+    """반환: (절대경로 또는 None, 앵커조각)"""
+    split = urlsplit(href)
+    path = unquote(split.path)
+    fragment = unquote(split.fragment)
+    if path == "":
+        target = os.path.join(ROOT, page_rel)
+    elif path.startswith("/"):
+        target = os.path.join(ROOT, path.lstrip("/"))
+    else:
+        target = os.path.join(ROOT, os.path.dirname(page_rel), path)
+    target = os.path.normpath(target)
+    if target.endswith(os.sep) or (os.path.isdir(target) and path.endswith("/")):
+        target = os.path.join(target, "index.html")
+    return target, fragment
+
+
+def rel_to_root(abs_path):
+    return os.path.relpath(abs_path, ROOT).replace(os.sep, "/")
+
+
+def hex_to_rgb(value):
+    value = value.strip().lstrip("#")
+    if len(value) == 3:
+        value = "".join(ch * 2 for ch in value)
+    return tuple(int(value[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def luminance(hex_color):
+    def channel(c):
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = hex_to_rgb(hex_color)
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+
+
+def contrast(c1, c2):
+    l1, l2 = luminance(c1), luminance(c2)
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def css_block_vars(css, selector_regex):
+    match = re.search(selector_regex, css)
+    if not match:
+        return {}
+    start = css.find("{", match.end() - 1)
+    if start < 0:
+        return {}
+    depth = 0
+    end = None
+    for i in range(start, len(css)):
+        if css[i] == "{":
+            depth += 1
+        elif css[i] == "}":
+            depth -= 1
+            if depth == 0:
+                end = i
+                break
+    if end is None:
+        return {}
+    block = css[start + 1:end]
+    out = {}
+    for m in re.finditer(r"--([\w-]+)\s*:\s*([^;]+);", block):
+        out[m.group(1)] = m.group(2).strip()
+    return out
+
+
+def main():
+    errors = []
+    warnings = []
+    notes = []
+
+    def err(msg):
+        errors.append(msg)
+
+    def warn(msg):
+        warnings.append(msg)
+
+    # ---------- 필수 파일 ----------
+    for f in REQUIRED_FILES:
+        if not os.path.isfile(os.path.join(ROOT, f)):
+            err("필수 파일 없음: " + f)
+
+    # ---------- HTML 페이지 목록과 파싱 ----------
+    html_pages = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+        for name in filenames:
+            if name.endswith(".html"):
+                html_pages.append(rel_to_root(os.path.join(dirpath, name)))
+    html_pages.sort()
+    pages = {}
+    for rel in html_pages:
+        with open(os.path.join(ROOT, rel), "r", encoding="utf-8") as fh:
+            text = fh.read()
+        parser = PageParser()
+        parser.feed(text)
+        parser.close()
+        parser.title = " ".join("".join(parser.title_parts).split())
+        pages[rel] = parser
+
+    all_ids = {rel: set(p.ids) for rel, p in pages.items()}
+
+    # ---------- 페이지별 검사 ----------
+    for rel in html_pages:
+        p = pages[rel]
+        tag = "[" + rel + "] "
+
+        # 1) lang
+        if (p.html_attrs.get("lang") or "").lower() != "ko":
+            err(tag + 'html lang="ko" 아님: ' + repr(p.html_attrs.get("lang")))
+
+        # 2) head
+        if not p.title:
+            err(tag + "title 없음")
+        elif rel == "index.html":
+            if SITE_NAME not in p.title:
+                err(tag + "홈 title에 사이트 이름 없음: " + p.title)
+        elif not p.title.endswith(" - " + SITE_NAME):
+            err(tag + "title 형식이 '페이지명 - 세 번째 렌즈'가 아님: " + p.title)
+        if not p.metas.get("description", "").strip():
+            err(tag + 'meta name="description" 없음')
+        if not p.metas.get("viewport"):
+            err(tag + 'meta name="viewport" 없음')
+        if (p.metas.get("charset") or "").lower() != "utf-8":
+            err(tag + "meta charset=utf-8 없음")
+        if not any(h.startswith("https://brainy2357.github.io/") for h in p.canonicals):
+            err(tag + "canonical 링크가 https://brainy2357.github.io/ 기준이 아님")
+
+        # 3) h1 정확히 1개 + 헤딩 계층
+        h1_count = sum(1 for lvl, _ in p.headings if lvl == 1)
+        if h1_count != 1:
+            err(tag + "h1 개수가 %d개 (정확히 1개여야 함)" % h1_count)
+        if not p.headings:
+            err(tag + "헤딩 없음")
+        else:
+            levels = [lvl for lvl, _ in p.headings]
+            if levels[0] != 1:
+                err(tag + "첫 헤딩이 h1이 아님 (h%d)" % levels[0])
+            for prev, cur in zip(levels, levels[1:]):
+                if cur > prev + 1:
+                    err(tag + "헤딩 계층 건너뜀: h%d -> h%d" % (prev, cur))
+
+        # 4) 본문 바로가기
+        if not p.has_skip_link:
+            err(tag + '본문 바로가기 링크(class="skip-link" href="#main-content") 없음')
+
+        # 5) 랜드마크
+        if not p.main_attrs:
+            err(tag + "<main> 없음")
+        else:
+            if p.main_attrs.get("id") != "main-content":
+                err(tag + 'main id가 "main-content"가 아님')
+            if p.main_attrs.get("tabindex") != "-1":
+                err(tag + 'main에 tabindex="-1" 없음')
+        if "주요 메뉴" not in p.nav_labels:
+            err(tag + '<nav aria-label="주요 메뉴"> 없음')
+        if p.articles < 1:
+            err(tag + "<article> 없음")
+
+        # 6) aria-current="page"
+        current_links = [l for l in p.links if "aria-current" in l["attrs"]]
+        for l in current_links:
+            if l["attrs"].get("aria-current") != "page":
+                err(tag + 'aria-current 값이 "page"가 아님: ' + repr(l["attrs"].get("aria-current")))
+        if rel in MAIN_NAV_PAGES:
+            if len(current_links) != 1:
+                err(tag + 'aria-current="page" 링크가 %d개 (정확히 1개여야 함)' % len(current_links))
+            else:
+                target, _ = resolve_internal(rel, current_links[0]["href"] or "")
+                if rel_to_root(target) != rel:
+                    err(tag + 'aria-current="page" 링크가 현재 페이지(%s)가 아님: %s' % (rel, current_links[0]["href"]))
+        else:
+            if current_links:
+                err(tag + '메뉴에 없는 하위 페이지인데 aria-current="page"가 있음')
+
+        # 7) aria-live 안내 영역
+        if p.live_polite < 1:
+            err(tag + 'aria-live="polite" 안내 영역 없음')
+
+        # 8) 버튼·이미지·id·tabindex
+        for b in p.buttons:
+            if b.get("type") != "button":
+                err(tag + 'button에 type="button" 없음')
+        if p.img_missing_alt:
+            err(tag + "alt 없는 img %d개" % p.img_missing_alt)
+        seen = set()
+        for i in p.ids:
+            if i in seen:
+                err(tag + "중복 id: " + i)
+            seen.add(i)
+        expected_tab = [("main", "-1", "main-content")]
+        if p.tabindex_entries != expected_tab:
+            err(tag + "tabindex 사용이 main(-1) 하나로 제한되지 않음: " + repr(p.tabindex_entries))
+
+        # 9) CSS·JS·피드 연결
+        if not any(s.endswith("assets/style.css") for s in p.stylesheets):
+            err(tag + "style.css 연결 없음")
+        if not any(s.endswith("assets/a11y.js") for s in p.scripts):
+            err(tag + "a11y.js 연결 없음")
+        if not any(rel_ == "alternate" and (href or "").endswith("feed.xml") for rel_, href in p.links_rel):
+            err(tag + "Atom 피드 <link rel=alternate> 없음")
+
+        # 10) 링크 이름(명확한 텍스트)과 내부 링크 실존
+        for l in p.links:
+            href = l["href"]
+            text = l["text"] or l["attrs"].get("aria-label", "").strip()
+            if not text:
+                err(tag + "링크 텍스트 없음: href=" + repr(href))
+            elif text.lower() in BANNED_LINK_TEXTS:
+                err(tag + '링크 텍스트가 금지 문구("%s"): href=%r' % (text, href))
+            if href is None or href.strip() == "":
+                err(tag + "href 없는 <a>: text=" + repr(text))
+                continue
+            href = href.strip()
+            split = urlsplit(href)
+            if split.scheme in ("http", "https"):
+                if split.scheme != "https":
+                    err(tag + "외부 링크가 https가 아님: " + href)
+                continue
+            if split.scheme in ("mailto", "tel"):
+                continue
+            if split.scheme:
+                err(tag + "허용되지 않은 링크 스킴: " + href)
+                continue
+            target, fragment = resolve_internal(rel, href)
+            if not os.path.isfile(target):
+                err(tag + "내부 링크 파일 없음: %s -> %s" % (href, rel_to_root(target)))
+                continue
+            target_rel = rel_to_root(target)
+            if fragment:
+                if target_rel in pages:
+                    if fragment not in all_ids[target_rel]:
+                        err(tag + "앵커 대상 id 없음: %s#%s" % (target_rel, fragment))
+                else:
+                    # HTML이 아닌 파일의 앵커는 확인하지 않음
+                    pass
+
+        # 11) 연결 파일(스타일시트·스크립트·피드) 실존
+        for asset in p.stylesheets + p.scripts:
+            if urlsplit(asset).scheme:
+                continue
+            target, _ = resolve_internal(rel, asset)
+            if not os.path.isfile(target):
+                err(tag + "연결 파일 없음: " + asset)
+        for rel_, href in p.links_rel:
+            if rel_ == "alternate" and href and not urlsplit(href).scheme:
+                target, _ = resolve_internal(rel, href)
+                if not os.path.isfile(target):
+                    err(tag + "피드 파일 없음: " + href)
+
+        notes.append("%-48s h1=%d, 헤딩 %d개, 링크 %d개, id %d개" % (
+            rel, h1_count, len(p.headings), len(p.links), len(p.ids)))
+
+    # ---------- CSS 검사 ----------
+    css_path = os.path.join(ROOT, "assets/style.css")
+    if os.path.isfile(css_path):
+        with open(css_path, "r", encoding="utf-8") as fh:
+            css = fh.read()
+        if css.count("{") != css.count("}"):
+            err("style.css 중괄호 짝이 맞지 않음: { %d / } %d" % (css.count("{"), css.count("}")))
+        for needle in [
+            ":focus-visible",
+            "outline: 3px solid var(--focus)",
+            "prefers-color-scheme: dark",
+            "prefers-reduced-motion: reduce",
+            "line-height: 1.75",
+            "--measure: 70ch",
+            ".skip-link",
+            'html[data-text-size="large"]',
+            'html[data-text-size="xlarge"]',
+            '.tool-button[aria-pressed="true"]',
+            "@media (forced-colors: active)",
+        ]:
+            if needle not in css:
+                err("style.css에 필요한 규칙 없음: " + needle)
+
+        light_vars = css_block_vars(css, r"(?m)^:root\s*\{")
+        dark_vars = css_block_vars(css, r':root:not\(\[data-theme="light"\]\)\s*\{')
+        dark_explicit = css_block_vars(css, r'html\[data-theme="dark"\]\s*\{')
+        if not light_vars:
+            err("style.css에서 :root 변수를 읽지 못함")
+        if not dark_vars:
+            err('style.css에서 prefers-color-scheme 다크 변수를 읽지 못함')
+        if not dark_explicit:
+            err("style.css에서 data-theme=dark 변수를 읽지 못함")
+
+        text_pairs = [
+            ("text", "bg", "본문 글자/배경"),
+            ("text", "surface", "본문 글자/카드 배경"),
+            ("muted", "bg", "보조 글자/배경"),
+            ("muted", "surface", "보조 글자/카드 배경"),
+            ("link", "bg", "링크/배경"),
+            ("link", "surface", "링크/카드 배경"),
+            ("link-hover", "bg", "링크 호버/배경"),
+            ("accent-text", "accent", "눌림 버튼 글자/배경"),
+        ]
+        ui_pairs = [
+            ("focus", "bg", "초점 외곽선/배경"),
+            ("border", "bg", "테두리/배경"),
+        ]
+        for theme_name, palette in [("라이트", light_vars), ("다크(시스템)", dark_vars), ("다크(버튼)", dark_explicit)]:
+            for fg, bg, label in text_pairs:
+                if fg in palette and bg in palette:
+                    ratio = contrast(palette[fg], palette[bg])
+                    if ratio < 7.0:
+                        err("대비 %.2f:1 < 7:1 — %s %s (%s/%s)" % (ratio, theme_name, label, palette[fg], palette[bg]))
+                    else:
+                        notes.append("대비 %-6s %-14s %-16s %5.2f:1" % (theme_name, label, palette[fg] + "/" + palette[bg], ratio))
+                else:
+                    warn("대비 계산에 변수 없음: %s %s %s" % (theme_name, fg, bg))
+            for fg, bg, label in ui_pairs:
+                if fg in palette and bg in palette:
+                    ratio = contrast(palette[fg], palette[bg])
+                    if ratio < 3.0:
+                        err("대비 %.2f:1 < 3:1 — %s %s" % (ratio, theme_name, label))
+                    else:
+                        notes.append("대비 %-6s %-14s %-16s %5.2f:1" % (theme_name, label, palette[fg] + "/" + palette[bg], ratio))
+
+    # ---------- JS 검사 ----------
+    js_path = os.path.join(ROOT, "assets/a11y.js")
+    if os.path.isfile(js_path):
+        with open(js_path, "r", encoding="utf-8") as fh:
+            js = fh.read()
+        for needle in ["third-lens-theme", "third-lens-text-size", 'setAttribute("aria-pressed"', "prefers-color-scheme: dark", "a11y-status"]:
+            if needle not in js:
+                err("a11y.js에 필요한 코드 없음: " + needle)
+        if "eval(" in js:
+            err("a11y.js에 eval 사용")
+        if js.count("{") != js.count("}"):
+            warn("a11y.js 중괄호 개수가 다름 (문자열 안 중괄호일 수 있음)")
+
+    # ---------- feed.xml ----------
+    feed_path = os.path.join(ROOT, "feed.xml")
+    if os.path.isfile(feed_path):
+        try:
+            tree = ET.parse(feed_path)
+            root_el = tree.getroot()
+            ns = "{http://www.w3.org/2005/Atom}"
+            if root_el.tag != ns + "feed":
+                err("feed.xml 루트가 Atom feed가 아님")
+            title_el = root_el.find(ns + "title")
+            if title_el is None or (title_el.text or "").strip() != SITE_NAME:
+                err("feed.xml title이 '세 번째 렌즈'가 아님")
+            if root_el.find(ns + "updated") is None:
+                err("feed.xml updated 없음")
+            entries = root_el.findall(ns + "entry")
+            if not entries:
+                err("feed.xml entry 없음")
+            for entry in entries:
+                link_el = entry.find(ns + "link")
+                href = link_el.get("href") if link_el is not None else ""
+                if not href.startswith(BASE_URL):
+                    err("feed.xml entry 링크가 사이트 주소가 아님: " + href)
+                    continue
+                rel = href[len(BASE_URL):]
+                if rel.endswith("/"):
+                    rel = rel + "index.html"
+                if rel and not os.path.isfile(os.path.join(ROOT, rel)):
+                    err("feed.xml entry 링크 파일 없음: " + href)
+            notes.append("feed.xml: entry %d개, Atom 형식 정상" % len(entries))
+        except ET.ParseError as exc:
+            err("feed.xml XML 오류: " + str(exc))
+
+    # ---------- sitemap.xml ----------
+    sitemap_path = os.path.join(ROOT, "sitemap.xml")
+    if os.path.isfile(sitemap_path):
+        try:
+            tree = ET.parse(sitemap_path)
+            root_el = tree.getroot()
+            ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+            locs = [e.text.strip() for e in root_el.findall(ns + "url/" + ns + "loc") if e.text]
+            if not locs:
+                err("sitemap.xml loc 없음")
+            for loc in locs:
+                if not loc.startswith(BASE_URL):
+                    err("sitemap.xml 주소가 사이트 기준이 아님: " + loc)
+                    continue
+                rel = loc[len(BASE_URL):]
+                if rel.endswith("/"):
+                    rel = rel + "index.html"
+                if rel and not os.path.isfile(os.path.join(ROOT, rel)):
+                    err("sitemap.xml 파일 없음: " + loc)
+            notes.append("sitemap.xml: URL %d개 정상" % len(locs))
+        except ET.ParseError as exc:
+            err("sitemap.xml XML 오류: " + str(exc))
+
+    # ---------- robots.txt ----------
+    robots_path = os.path.join(ROOT, "robots.txt")
+    if os.path.isfile(robots_path):
+        with open(robots_path, "r", encoding="utf-8") as fh:
+            robots = fh.read()
+        if "Allow: /" not in robots:
+            err("robots.txt에 Allow: / 없음")
+        if "Sitemap: " + BASE_URL + "sitemap.xml" not in robots:
+            err("robots.txt에 Sitemap 주소 없음")
+
+    # ---------- 개인정보 패턴 (사이트 파일 전체) ----------
+    scan_exts = {".html", ".css", ".js", ".xml", ".txt", ".md", ".py"}
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+        for name in filenames:
+            if os.path.splitext(name)[1].lower() not in scan_exts:
+                continue
+            if name == "check_site.py":
+                continue
+            path = os.path.join(dirpath, name)
+            with open(path, "r", encoding="utf-8", errors="ignore") as fh:
+                content = fh.read()
+            for pattern, label in [
+                (r"[\w.+-]+@gmail\.com", "개인 지메일 주소"),
+                (r"[\w.+-]+@naver\.com", "개인 네이버 메일 주소"),
+                (r"\b01[0-9][-\s]?\d{3,4}[-\s]?\d{4}\b", "휴대폰 번호"),
+            ]:
+                for m in re.finditer(pattern, content):
+                    err("%s에 %s로 보이는 문자열: %s" % (rel_to_root(path), label, m.group(0)))
+
+    # ---------- 출력 ----------
+    print("=" * 72)
+    print("세 번째 렌즈 정적 블로그 자동 점검 결과 (" + ROOT + ")")
+    print("=" * 72)
+    for line in notes:
+        print("  · " + line)
+    print("-" * 72)
+    if warnings:
+        print("주의 %d개:" % len(warnings))
+        for w in warnings:
+            print("  ! " + w)
+    if errors:
+        print("오류 %d개:" % len(errors))
+        for e in errors:
+            print("  ✗ " + e)
+        print("-" * 72)
+        print("결과: 오류 %d개 — 수정 후 다시 실행하세요." % len(errors))
+        return 1
+    print("결과: 모든 점검 통과 (오류 0개, 페이지 %d개)" % len(html_pages))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
