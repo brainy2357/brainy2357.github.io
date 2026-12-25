@@ -14,11 +14,11 @@
   <!-- 새 글을 올리면 entry를 하나 더 추가하고, 위의 updated 날짜를 그 글의 날짜로 바꿉니다. -->
   <entry>
     <title>안경, 카메라, 그리고 AI — 나의 세 번째 렌즈</title>
-    <link rel="alternate" type="text/html" href="https://brainy2357.github.io/posts/2026-12-25-third-lens-template.html"/>
-    <id>https://brainy2357.github.io/posts/2026-12-25-third-lens-template.html</id>
+    <link rel="alternate" type="text/html" href="https://brainy2357.github.io/posts/2026-12-25-third-lens-ep01.html"/>
+    <id>https://brainy2357.github.io/posts/2026-12-25-third-lens-ep01.html</id>
     <published>2026-12-25T08:00:00+09:00</published>
     <updated>2026-12-25T08:00:00+09:00</updated>
     <category term="세 번째 렌즈 · AI와 도구"/>
-    <summary type="text">세 번째 렌즈의 첫 글 틀입니다. 안경 렌즈와 카메라 렌즈로 세상을 보던 사람이 스크린리더와 AI라는 세 번째 렌즈를 만나 다시 걷기 시작한 이야기를 담았습니다.</summary>
+    <summary type="text">여덟 살에 처음 쓴 안경, 사진을 담던 카메라, 그리고 스크린리더와 AI. 세 개의 렌즈로 세상을 다시 읽어 온 기록을 담은 세 번째 렌즈의 첫 글입니다.</summary>
   </entry>
 </feed>

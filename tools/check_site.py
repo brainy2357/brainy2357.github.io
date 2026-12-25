@@ -33,6 +33,7 @@ REQUIRED_FILES = [
     "404.html",
     "posts/index.html",
     "posts/2026-12-25-third-lens-template.html",
+    "posts/2026-12-25-third-lens-ep01.html",
     "apps/index.html",
     "about/index.html",
     "assets/style.css",
@@ -238,6 +239,7 @@ def main():
         parser.feed(text)
         parser.close()
         parser.title = " ".join("".join(parser.title_parts).split())
+        parser.raw_text = text
         pages[rel] = parser
 
     all_ids = {rel: set(p.ids) for rel, p in pages.items()}
@@ -341,6 +343,11 @@ def main():
             err(tag + "a11y.js 연결 없음")
         if not any(rel_ == "alternate" and (href or "").endswith("feed.xml") for rel_, href in p.links_rel):
             err(tag + "Atom 피드 <link rel=alternate> 없음")
+
+        # 9.5) 템플릿 자리표시가 공개 페이지에 남아 있지 않은지
+        for marker in ("[플레이스홀더", "[확인 필요"):
+            if marker in p.raw_text:
+                err(tag + "공개 페이지에 템플릿 자리표시가 남아 있음: " + marker)
 
         # 10) 링크 이름(명확한 텍스트)과 내부 링크 실존
         for l in p.links:

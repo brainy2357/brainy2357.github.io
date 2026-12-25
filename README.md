@@ -5,10 +5,10 @@
 중도 시각장애인 최상민(@brainy2357)의 개인 블로그 정적 사이트입니다.
 스크린리더(센스리더·NVDA·VoiceOver·TalkBack) 100% 최적화를 첫 기준으로 두고, 순수 시맨틱 HTML5 + 최소 CSS + 선택적 소형 JavaScript로만 만들었습니다. 광고·추적기·팝업·쿠키 배너·외부 폰트가 없습니다.
 
-- 사이트 주소(예정): https://brainy2357.github.io/
+- 사이트 주소: https://brainy2357.github.io/
 - 대표 문장: "아무 것도 하지 않으면, 아무 일도 일어나지 않는다."
 - 운영자: 최상민 (GitHub @brainy2357)
-- 현재 상태: 로컬 완성본. **GitHub 저장소 생성과 push는 운영자 승인 후에만 진행합니다.**
+- 현재 상태: GitHub Pages에서 공개 운영 중입니다. 발행 전 점검과 커밋·push는 운영자 승인 후에 진행합니다.
 
 ## 폴더 구조
 
@@ -19,7 +19,8 @@ brainy-blog/
 ├── 404.html                               없는 주소 안내 페이지 (루트 절대 경로 사용)
 ├── posts/
 │   ├── index.html                         글 목록 (카테고리별 이동 링크)
-│   └── 2026-12-25-third-lens-template.html  1편 템플릿 초안 (복사해서 새 글에 사용)
+│   ├── 2026-12-25-third-lens-ep01.html    1편 정식 글 (새 글은 이 파일을 복사해 작성)
+│   └── 2026-12-25-third-lens-template.html  예전 템플릿 주소 → 1편 정식 주소로 이동하는 안내 페이지
 ├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아)
 ├── about/index.html                       소개: 최상민, 나감이, 접근성 선언, GitHub 링크
 ├── assets/
@@ -43,15 +44,15 @@ python3 -m http.server 8000 --directory brainy-blog
 
 ## 새 글 추가 절차
 
-1. **템플릿 복사**
-   `posts/2026-12-25-third-lens-template.html`을 `posts/YYYY-MM-DD-영문-슬러그.html`로 복사합니다.
-   예: `cp posts/2026-12-25-third-lens-template.html posts/2027-01-05-brainy-cleaner-release.html`
+1. **최근 글 복사**
+   최근 글 `posts/2026-12-25-third-lens-ep01.html`을 `posts/YYYY-MM-DD-영문-슬러그.html`로 복사합니다.
+   예: `cp posts/2026-12-25-third-lens-ep01.html posts/2027-01-05-brainy-cleaner-release.html`
 2. **글 파일 고치기**
    - `<title>글 제목 - 세 번째 렌즈</title>`
    - `<meta name="description" content="...">` (한두 문장 요약)
    - `<link rel="canonical" href="https://brainy2357.github.io/posts/파일이름.html">`
    - `<h1>`, 날짜 `<time datetime="YYYY-MM-DD">`, 카테고리 링크(`index.html#cat-lens` 등)
-   - 본문의 `[플레이스홀더: ...]`를 모두 실제 내용으로 바꾸고, 템플릿 안내 상자(`<p class="notice">`)를 지웁니다.
+   - 본문의 `[플레이스홀더: ...]`, `[확인 필요: ...]`를 모두 실제 내용으로 바꾸고, 템플릿 안내 상자(`<p class="notice">`)가 있으면 지웁니다. 공개 페이지에 대괄호 자리표시가 남으면 `check_site.py`가 오류로 잡습니다.
    - 제목 계층은 `h1` 하나 → `h2` → `h3` 순서를 지키고, 단계를 건너뛰지 않습니다.
 3. **목록 반영**
    - `posts/index.html`: 해당 카테고리 목록에 글 카드 추가, 위쪽 개수 문구와 필터 링크의 `(n편)` 수정
@@ -125,3 +126,4 @@ python3 -m http.server 8000 --directory brainy-blog
 ## 갱신 기록
 
 - 2026-12-25: 최초 틀 생성 (HTML 6개, CSS, JS, Atom 피드, 사이트맵, robots.txt, 자동 점검 스크립트, 체크리스트)
+- 2026-12-26: 1편 「안경, 카메라, 그리고 AI — 나의 세 번째 렌즈」 정식 발행 (`posts/2026-12-25-third-lens-ep01.html`), 공지모아 1.3.0 정식 출시 반영, 공개 페이지 자리표시 검사 추가
