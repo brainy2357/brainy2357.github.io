@@ -960,17 +960,24 @@ pre code {
   .board-table td,
   .edu-table th,
   .edu-table td {
-    padding: 0.45rem 0.35rem;
+    padding: 0.45rem 0.3rem;
   }
 
   .board-table .col-num,
   .edu-table .col-num {
-    width: 2rem;
+    width: 30px;
+    padding-left: 2px;
+    padding-right: 4px;
   }
 
   .board-table .col-cat,
   .edu-table .col-cat {
-    width: 4.8rem;
+    width: 68px;
+  }
+
+  .board-table .col-date,
+  .edu-table .col-date {
+    width: 60px;
   }
 
   /* 작은 화면에서는 날짜와 분류 표시도 줄바꿈해 표가 화면 안에 들어오게 한다 */
