@@ -49,19 +49,11 @@
 <p id="a11y-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
 
 <header class="site-header">
-  <div class="container">
+  <div class="container header-bar">
     <div class="site-identity">
       <p class="site-brand"><a href="index.html">세 번째 렌즈</a></p>
       <p class="site-tagline">AI와 나감이와 다시 걷는 기록</p>
     </div>
-    <nav aria-label="주요 메뉴">
-      <ul class="nav-list">
-        <li><a href="index.html" aria-current="page">홈</a></li>
-        <li><a href="posts/index.html">글 목록</a></li>
-        <li><a href="apps/index.html">앱과 도구</a></li>
-        <li><a href="about/index.html">소개</a></li>
-      </ul>
-    </nav>
     <div class="display-tools js-tools" role="group" aria-label="화면 표시 설정">
       <button type="button" id="theme-toggle" class="tool-button" aria-pressed="false">고대비 다크 모드</button>
       <div class="text-size-group" role="group" aria-label="글자 크기">
@@ -72,10 +64,23 @@
       </div>
     </div>
   </div>
+  <nav class="main-nav" aria-label="주요 메뉴">
+    <div class="container">
+      <ul class="nav-list">
+        <li><a href="index.html" aria-current="page">홈</a></li>
+        <li><a href="posts/index.html">전체 글</a></li>
+        <li><a href="edu/index.html">교육자료</a></li>
+        <li><a href="apps/index.html">앱과 도구</a></li>
+        <li><a href="about/index.html">소개</a></li>
+      </ul>
+    </div>
+  </nav>
 </header>
 
-<main id="main-content" tabindex="-1">
-  <div class="container">
+<div class="container page-layout">
+  <main id="main-content" tabindex="-1" class="page-main">
+    <p class="notice-bar"><strong>공지</strong> Brainy Cleaner 0.1.2를 공개했습니다. <a href="posts/2026-12-26-brainy-cleaner-release.html">2편 「Brainy Cleaner 공개」 읽기</a></p>
+
     <h1>세 번째 렌즈</h1>
     <p class="lead">안경 렌즈, 카메라 렌즈. 그리고 스크린리더와 AI라는 세 번째 렌즈로 다시 세상과 마주 서며 쓰는 기록입니다.</p>
     <blockquote class="motto">
@@ -89,7 +94,55 @@
         <p class="post-meta"><time datetime="2026-12-26">2026년 12월 26일</time> · 세 번째 렌즈 · AI와 도구 · 2편</p>
         <p>광고 없이 화면낭독기와 키보드만으로 PC를 정리할 수 있게 만든 무료 도구 Brainy Cleaner 0.1.2를 GitHub에 처음 공개했습니다. AI와 함께 만든 과정, 여덟 개 탭의 기능, 화면낭독기 접근성 설계, 내려받기와 첫 사용 방법을 정리했습니다.</p>
       </article>
+    </section>
+
+    <section aria-labelledby="all-posts-heading">
+      <h2 id="all-posts-heading">전체 글 게시판</h2>
+      <ul class="board-list">
+        <li>
+          <a class="board-title" href="posts/2026-12-26-brainy-cleaner-release.html">시각장애인이 AI로 직접 만든 PC 정리 도구, Brainy Cleaner 공개</a>
+          <span class="board-meta"><time datetime="2026-12-26">2026-12-26</time> · 2편</span>
+        </li>
+        <li>
+          <a class="board-title" href="posts/2026-12-25-third-lens-ep01.html">안경, 카메라, 그리고 AI — 나의 세 번째 렌즈</a>
+          <span class="board-meta"><time datetime="2026-12-25">2026-12-25</time> · 1편</span>
+        </li>
+      </ul>
       <p><a href="posts/index.html">전체 글 목록 보기 (현재 2편)</a></p>
+    </section>
+
+    <section aria-labelledby="edu-heading">
+      <h2 id="edu-heading">교육자료</h2>
+      <p>강의와 실습에 바로 쓸 수 있는 안내서와 요약 자료를 모아 두는 게시판입니다. 화면낭독기와 키보드로 따라 할 수 있도록 간결한 HTML 문서로 올립니다.</p>
+<!-- EDU_LATEST_START -->
+      <ul class="board-list">
+        <li>
+          <a class="board-title" href="edu/2026-12-26-brainy-cleaner-guide.html">Brainy Cleaner 화면낭독기·키보드 사용 안내</a>
+          <span class="board-meta"><time datetime="2026-12-26">2026-12-26</time> · 접근성·보조기기 · HTML 문서</span>
+        </li>
+      </ul>
+<!-- EDU_LATEST_END -->
+      <p><a href="edu/index.html">교육자료 게시판 전체 보기</a></p>
+    </section>
+
+    <section aria-labelledby="apps-heading">
+      <h2 id="apps-heading">공개 앱·도구</h2>
+      <article class="app-card">
+        <h3><a href="apps/brainy-cleaner/index.html">Brainy Cleaner</a></h3>
+        <p class="status">상태: <span class="status-badge">공개 중</span> (0.1.2, Windows)</p>
+        <p>광고 없이 화면낭독기와 키보드만으로 PC를 정리하는 무료 도구입니다.</p>
+      </article>
+      <article class="app-card">
+        <h3><a href="apps/index.html#app-noticemoa">공지모아</a></h3>
+        <p class="status">상태: <span class="status-badge">정식 출시</span> (Android)</p>
+        <p>여러 사이트의 최근 14일 공지를 한곳에서 읽는 안드로이드 앱입니다.</p>
+      </article>
+      <article class="app-card">
+        <h3><a href="apps/index.html#app-brainy-ai">Brainy AI</a></h3>
+        <p class="status">상태: <span class="status-badge">공개 준비 중</span> (Windows)</p>
+        <p>Ollama 로컬 AI 채팅, Whisper 음성 변환, Voicebox 음성 생성을 한곳에서 쓰는 도구입니다.</p>
+      </article>
+      <p><a href="apps/index.html">앱과 도구 소개 전체 보기</a></p>
     </section>
 
     <section aria-labelledby="categories-heading">
@@ -107,23 +160,39 @@
         <p>중도 실명 이후 점역교정사, 강사, 사회복지사, 지회장으로 걸어온 기록과 정보 접근성, 생활 속 제도 이야기를 씁니다.</p>
       </article>
     </section>
+  </main>
 
-    <section aria-labelledby="apps-heading">
-      <h2 id="apps-heading">만드는 것들</h2>
-      <ul>
-        <li><a href="apps/brainy-cleaner/index.html">Brainy Cleaner — 무료 Windows PC 관리·정리 도구 (0.1.2 공개, 사용법과 내려받기)</a></li>
-        <li><a href="apps/index.html#app-brainy-ai">Brainy AI — Ollama·Whisper·Voicebox 로컬 AI 도구 (공개 준비 중)</a></li>
-        <li><a href="apps/index.html#app-noticemoa">공지모아 — 여러 사이트 공지를 모아 보는 Android 앱 (정식 출시)</a></li>
-      </ul>
-      <p><a href="apps/index.html">앱과 도구 소개 전체 보기</a></p>
-    </section>
-
-    <section aria-labelledby="operator-heading">
-      <h2 id="operator-heading">운영자</h2>
-      <p>운영자 최상민(@brainy2357)이 직접 만들고 겪은 것을 담백하게 적습니다. <a href="about/index.html">운영자와 이 블로그 소개 보기</a></p>
-    </section>
-  </div>
-</main>
+<aside class="sidebar" aria-label="운영자 정보와 카테고리 메뉴">
+  <section class="profile-card" aria-label="운영자 프로필">
+    <h2 class="side-heading">운영자</h2>
+    <p class="profile-name">최상민 <span class="profile-handle">(brainy2357)</span></p>
+    <p class="profile-bio">스크린리더와 AI라는 세 번째 렌즈로 다시 세상과 마주 서며, 직접 만든 앱과 안내견 나감이와의 동행을 기록합니다.</p>
+    <ul class="profile-links">
+      <li>문의 메일: <a href="mailto:brainy2357@gmail.com">brainy2357@gmail.com</a></li>
+      <li><a href="https://github.com/brainy2357">GitHub @brainy2357 프로필 보기</a></li>
+      <li><a href="about/index.html">운영자·접근성 선언 소개</a></li>
+    </ul>
+  </section>
+  <nav class="side-nav" aria-label="카테고리 메뉴">
+    <h2 class="side-heading">카테고리</h2>
+    <ul class="side-list">
+      <li><a href="posts/index.html">전체 글 <span class="count">(2)</span></a></li>
+      <li><a href="posts/index.html#cat-lens">세 번째 렌즈 · AI와 도구 <span class="count">(2)</span></a></li>
+      <li><a href="posts/index.html#cat-nagami">민이랑 나감이 <span class="count">(0)</span></a></li>
+      <li><a href="posts/index.html#cat-again">다시 세상과 마주 서다 <span class="count">(0)</span></a></li>
+      <li><a href="edu/index.html">교육자료 <span class="count">(게시판)</span></a></li>
+      <li><a href="apps/index.html">앱과 도구 <span class="count">(3)</span></a></li>
+    </ul>
+  </nav>
+  <nav class="side-nav" aria-label="최근 글 빠른 이동">
+    <h2 class="side-heading">최근 글</h2>
+    <ul class="side-list side-recent">
+      <li><a href="posts/2026-12-26-brainy-cleaner-release.html">시각장애인이 AI로 직접 만든 PC 정리 도구, Brainy Cleaner 공개</a></li>
+      <li><a href="posts/2026-12-25-third-lens-ep01.html">안경, 카메라, 그리고 AI — 나의 세 번째 렌즈</a></li>
+    </ul>
+  </nav>
+</aside>
+</div>
 
 <footer class="site-footer">
   <div class="container">

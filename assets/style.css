@@ -1,22 +1,31 @@
 /* =========================================================
-   세 번째 렌즈 — 접근성 우선 스타일시트
+   세 번째 렌즈 — 접근성 우선 스타일시트 (네이버 블로그·카페형 개편)
    · 외부 폰트, 이미지, 프레임워크, 추적 코드 없음
    · CSS 변수로 라이트/고대비 다크, 글자 크기 3단계 제어
    · prefers-color-scheme, prefers-reduced-motion, forced-colors 존중
+   · 머리글 배너 + 가로 탭 메뉴 / 좌측 사이드바 + 우측 본문(2단)
+   · 색: 깨끗한 흰 바탕 + 포인트 그린(#03A94D)·딥 그린(#028A3D) 장식,
+         글자·링크는 WCAG AAA(7:1 이상) 대비의 짙은 녹색 #015a2c 사용
    ========================================================= */
 
 :root {
   color-scheme: light dark;
   --bg: #ffffff;
-  --surface: #f2f2ec;
-  --text: #111111;
-  --muted: #3b3b3b;
-  --link: #0a3d8f;
-  --link-hover: #05285f;
-  --accent: #0a3d8f;
+  --surface: #eef5ef;
+  --surface-2: #e3efe6;
+  --text: #141a16;
+  --muted: #3d4a42;
+  --link: #015a2c;
+  --link-hover: #013d1e;
+  --accent: #015a2c;
   --accent-text: #ffffff;
-  --border: #5a5a5a;
-  --focus: #0a3d8f;
+  --border: #55645b;
+  --border-soft: #b9c9be;
+  --focus: #015a2c;
+  --green: #03a94d;       /* 포인트 그린: 강조선·장식 전용 */
+  --green-deep: #028a3d;  /* 딥 그린: 강조선·장식 전용 */
+  --notice-bg: #e8f5ec;
+  --header-bg: #ffffff;
   --measure: 70ch;
   --radius: 0.5rem;
 }
@@ -26,14 +35,20 @@
   :root:not([data-theme="light"]) {
     --bg: #0d0d0d;
     --surface: #1d1d1d;
+    --surface-2: #272727;
     --text: #f5f5f5;
     --muted: #d4d4d4;
-    --link: #a3d0ff;
-    --link-hover: #d0e8ff;
-    --accent: #a3d0ff;
+    --link: #9fe6b8;
+    --link-hover: #c9f5d8;
+    --accent: #9fe6b8;
     --accent-text: #0d0d0d;
     --border: #b0b0b0;
+    --border-soft: #4a4a4a;
     --focus: #ffd54f;
+    --green: #6fe39a;
+    --green-deep: #4bc97e;
+    --notice-bg: #143020;
+    --header-bg: #0d0d0d;
   }
 }
 
@@ -46,14 +61,20 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0d0d0d;
   --surface: #1d1d1d;
+  --surface-2: #272727;
   --text: #f5f5f5;
   --muted: #d4d4d4;
-  --link: #a3d0ff;
-  --link-hover: #d0e8ff;
-  --accent: #a3d0ff;
+  --link: #9fe6b8;
+  --link-hover: #c9f5d8;
+  --accent: #9fe6b8;
   --accent-text: #0d0d0d;
   --border: #b0b0b0;
+  --border-soft: #4a4a4a;
   --focus: #ffd54f;
+  --green: #6fe39a;
+  --green-deep: #4bc97e;
+  --notice-bg: #143020;
+  --header-bg: #0d0d0d;
 }
 
 /* 3) 글자 크기 3단계: 기본 100% / 크게 118.75% / 아주 크게 137.5%
@@ -131,7 +152,10 @@ body {
 
 /* ---------- 초점 표시: 모든 인터랙티브 요소에 3px 고대비 외곽선 ---------- */
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: 0.2rem;
@@ -139,7 +163,8 @@ button:focus-visible {
 
 @supports not selector(:focus-visible) {
   a:focus,
-  button:focus {
+  button:focus,
+  input:focus {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
   }
@@ -159,75 +184,101 @@ main:focus-visible {
   padding-inline: 1.25rem;
 }
 
-/* ---------- 머리글 ---------- */
+/* 머리글·바닥글·2단 본문을 담는 넓은 컨테이너 */
+.site-header .container,
+.site-footer .container,
+.page-layout.container {
+  max-width: 72rem;
+}
+
+.page-layout {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  grid-template-areas: "sidebar main";
+  gap: 1.5rem 2rem;
+  align-items: start;
+  padding-top: 1.5rem;
+  padding-bottom: 2.75rem;
+}
+
+.page-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* 본문 글줄 길이: 70ch 측정 폭 유지 */
+.page-main p,
+.page-main ul,
+.page-main ol,
+.page-main h1,
+.page-main h2,
+.page-main h3,
+.page-main blockquote {
+  max-width: var(--measure);
+}
+
+/* 표·게시판 도구는 70ch 제한을 받지 않음 */
+.page-main .edu-tools,
+.page-main .board-wrap,
+.page-main .edu-count {
+  max-width: none;
+}
+
+/* ---------- 머리글 (타이틀 배너) ---------- */
 .site-header {
-  border-bottom: 2px solid var(--border);
-  padding: 1.5rem 0 1rem;
+  background: var(--header-bg);
+  border-bottom: 4px solid var(--green);
+}
+
+.header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding-top: 1.05rem;
+  padding-bottom: 0.85rem;
 }
 
 .site-identity {
-  margin-bottom: 0.5rem;
+  margin: 0;
 }
 
 .site-brand {
   margin: 0;
-  font-size: 1.65rem;
+  font-size: 1.8rem;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
 
 .site-brand a {
-  color: var(--text);
+  color: var(--link);
   text-decoration: none;
+  padding-bottom: 0.15rem;
+  border-bottom: 4px solid var(--green);
 }
 
-.site-brand a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 0.12em;
+.site-brand a:hover,
+.site-brand a:focus-visible {
+  color: var(--link-hover);
+  text-decoration: none;
+  border-bottom-color: var(--green-deep);
 }
 
 .site-tagline {
-  margin: 0.15rem 0 0;
+  margin: 0.2rem 0 0;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   line-height: 1.5;
-}
-
-/* ---------- 주요 메뉴 ---------- */
-.nav-list {
-  list-style: none;
-  margin: 0 0 0.5rem;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.5rem;
-}
-
-.nav-list a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.45rem 0.8rem;
-  color: var(--link);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  border: 2px solid transparent;
-  border-radius: var(--radius);
-}
-
-.nav-list a:hover {
-  color: var(--link-hover);
-  text-decoration-thickness: 0.12em;
-}
-
-.nav-list a[aria-current="page"] {
-  color: var(--text);
-  background: var(--surface);
-  border-color: var(--border);
-  font-weight: 800;
-  text-decoration-thickness: 0.14em;
 }
 
 /* ---------- 화면 표시 설정 (JS가 켜진 경우에만 표시) ---------- */
@@ -240,12 +291,11 @@ html.js .display-tools {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.25rem;
 }
 
 .tool-button {
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   min-height: 2.75rem;
   padding: 0.4rem 0.85rem;
   color: var(--text);
@@ -261,7 +311,8 @@ html.js .display-tools {
   border-color: var(--text);
 }
 
-.tool-button[aria-pressed="true"] {
+.tool-button[aria-pressed="true"],
+.filter-button[aria-pressed="true"] {
   background: var(--accent);
   color: var(--accent-text);
   border-color: var(--accent);
@@ -283,13 +334,53 @@ html.js .display-tools {
   padding-right: 0.1rem;
 }
 
-/* ---------- 제목과 문단 ---------- */
-main .container {
-  padding-top: 2rem;
-  padding-bottom: 2.75rem;
+/* ---------- 가로 메인 내비게이션 탭 ---------- */
+.main-nav {
+  background: var(--surface);
+  border-top: 1px solid var(--border-soft);
 }
 
-h1 {
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.15rem;
+}
+
+.nav-list li {
+  margin: 0;
+}
+
+.nav-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.05rem;
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  border-bottom: 4px solid transparent;
+}
+
+.nav-list a:hover {
+  color: var(--link-hover);
+  background: var(--surface-2);
+  text-decoration-thickness: 0.14em;
+}
+
+.nav-list a[aria-current="page"] {
+  color: var(--link);
+  background: var(--bg);
+  border-bottom-color: var(--green);
+  font-weight: 800;
+  text-decoration-thickness: 0.16em;
+}
+
+/* ---------- 제목과 문단 ---------- */
+main h1 {
   margin: 0 0 1rem;
   font-size: 2rem;
   line-height: 1.3;
@@ -311,12 +402,31 @@ h3 {
   font-weight: 700;
 }
 
+.page-main > section > h2:first-child,
+.page-main > article > h2:first-child {
+  margin-top: 1.5rem;
+}
+
+.page-main h2 {
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--border-soft);
+}
+
+.side-heading,
+.post-card h3,
+.category-card h3,
+.app-card h2,
+.edu-table h2 {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
 p {
   margin: 0 0 1.1rem;
 }
 
 .lead {
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 600;
   line-height: 1.7;
 }
@@ -353,18 +463,41 @@ li > ol {
 
 /* ---------- 대표 문장 인용 ---------- */
 blockquote.motto {
-  margin: 1.75rem 0;
+  margin: 1.5rem 0;
   padding: 1rem 1.25rem;
-  border-left: 0.4rem solid var(--accent);
+  border-left: 0.4rem solid var(--green);
   background: var(--surface);
   border-radius: 0 0.35rem 0.35rem 0;
 }
 
 blockquote.motto p {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 800;
   line-height: 1.6;
+}
+
+/* ---------- 공지 한 줄 배너 ---------- */
+.notice-bar {
+  margin: 0 0 1.6rem;
+  padding: 0.7rem 1rem;
+  background: var(--notice-bg);
+  border: 1px solid var(--border-soft);
+  border-left: 6px solid var(--green);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.notice-bar p,
+.page-main .notice-bar,
+.notice-bar strong {
+  margin: 0;
+  max-width: none;
+}
+
+.notice-bar strong {
+  margin-right: 0.4rem;
 }
 
 /* ---------- 카드 (글·카테고리·앱) ---------- */
@@ -390,21 +523,69 @@ blockquote.motto p {
   margin-bottom: 0;
 }
 
-/* ---------- 글 머리말 ---------- */
+/* ---------- 홈 게시판형 글 목록 ---------- */
+.board-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  border-top: 2px solid var(--border);
+}
+
+.board-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+  margin: 0;
+  padding: 0.7rem 0.35rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.board-list .board-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.board-list .board-meta {
+  color: var(--muted);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+/* ---------- 글 머리말 (네이버 블로그 글 보기) ---------- */
 .post-header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 2px solid var(--border);
 }
 
 .post-category {
-  margin: 0 0 0.3rem;
+  margin: 0 0 0.35rem;
   font-size: 0.95rem;
   font-weight: 700;
 }
 
 .post-meta {
-  margin: 0 0 0.75rem;
+  margin: 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+}
+
+.post {
+  line-height: 1.85;
+}
+
+.post p {
+  margin-bottom: 1.25rem;
+}
+
+.post h2 {
+  margin-top: 2.75rem;
+}
+
+.post h3 {
+  margin-top: 2rem;
 }
 
 /* ---------- 대화문 ---------- */
@@ -457,16 +638,18 @@ blockquote.motto p {
   margin: 0 0 0.75rem;
 }
 
-.status-badge {
+.status-badge,
+.badge {
   display: inline-block;
   padding: 0.1rem 0.65rem;
   color: var(--text);
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 800;
   line-height: 1.6;
+  white-space: nowrap;
 }
 
 /* ---------- 카테고리 필터 이동 링크 ---------- */
@@ -496,6 +679,263 @@ blockquote.motto p {
   padding: 0.35rem 0;
 }
 
+/* ---------- 교육자료 게시판: 분류 거르기와 검색 ---------- */
+.edu-tools {
+  display: none;
+}
+
+html.js .edu-tools {
+  display: block;
+  margin: 0.5rem 0 0.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.filter-caption {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-list li {
+  margin: 0;
+}
+
+.filter-button {
+  font: inherit;
+  font-size: 0.95rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.95rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.filter-button:hover {
+  border-color: var(--text);
+}
+
+.edu-search label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+}
+
+.edu-search input {
+  font: inherit;
+  width: 100%;
+  max-width: 30rem;
+  min-height: 2.9rem;
+  padding: 0.45rem 0.75rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.edu-search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.edu-count {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* ---------- 교육자료 게시판 표 ---------- */
+.board-wrap {
+  overflow-x: auto;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.edu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.edu-table caption {
+  caption-side: top;
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.edu-table th,
+.edu-table td {
+  padding: 0.75rem 0.7rem;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.edu-table thead th {
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+  font-weight: 800;
+}
+
+.edu-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.edu-table tbody tr[data-category]:nth-child(even) {
+  background: var(--surface);
+}
+
+.edu-table tbody tr[hidden] {
+  display: none;
+}
+
+.edu-table .col-title a {
+  font-weight: 700;
+}
+
+.edu-table .row-summary {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.edu-table .col-date,
+.edu-table .col-format {
+  white-space: nowrap;
+}
+
+.edu-table td[colspan] {
+  color: var(--muted);
+  font-weight: 700;
+  text-align: center;
+  padding: 1.1rem 0.7rem;
+}
+
+/* ---------- 좌측 사이드바 카드 ---------- */
+.profile-card,
+.side-nav {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.05rem;
+}
+
+.side-heading {
+  margin: 0 0 0.55rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.profile-name {
+  margin: 0 0 0.35rem;
+  font-weight: 800;
+  font-size: 1.02rem;
+}
+
+.profile-handle {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.profile-bio {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.profile-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+
+.profile-links li {
+  margin: 0 0 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-links li:last-child {
+  margin-bottom: 0;
+}
+
+.side-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.side-list li {
+  margin: 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.side-list li:last-child {
+  border-bottom: 0;
+}
+
+.side-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.15rem;
+  color: var(--link);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.side-list a:hover,
+.side-list a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  background: var(--surface-2);
+}
+
+.side-list .count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.side-recent a {
+  display: block;
+  line-height: 1.5;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
 /* ---------- 글 아래 이동 링크 ---------- */
 .post-nav {
   margin-top: 2.5rem;
@@ -503,9 +943,18 @@ blockquote.motto p {
   border-top: 2px solid var(--border);
 }
 
+.post-nav p {
+  margin-bottom: 0.5rem;
+}
+
+.post-nav a {
+  font-weight: 700;
+}
+
 /* ---------- 바닥글 ---------- */
 .site-footer {
-  border-top: 2px solid var(--border);
+  border-top: 4px solid var(--green);
+  background: var(--surface);
   padding: 1.5rem 0 2.5rem;
   font-size: 0.95rem;
 }
@@ -550,10 +999,28 @@ blockquote.motto p {
 code {
   padding: 0.05em 0.3em;
   background: var(--surface);
+  border: 1px solid var(--border-soft);
   border-radius: 0.25rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.92em;
   overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 0 0 1.1rem;
+  padding: 0.9rem 1rem;
+  max-width: var(--measure);
+  background: var(--surface);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 
 /* ---------- 움직임 줄이기 존중 ---------- */
@@ -571,24 +1038,48 @@ code {
 /* ---------- 고대비 모드(Windows 강제 색상) ---------- */
 @media (forced-colors: active) {
   a:focus-visible,
-  button:focus-visible {
+  button:focus-visible,
+  input:focus-visible {
     outline: 3px solid Highlight;
   }
 
   .tool-button,
+  .filter-button,
   .status-badge,
+  .badge,
   .post-card,
   .category-card,
   .app-card,
   .notice,
-  .category-filter {
+  .notice-bar,
+  .category-filter,
+  .profile-card,
+  .side-nav,
+  .edu-tools,
+  .board-wrap {
     border: 2px solid ButtonText;
+  }
+}
+
+/* ---------- 좁은 화면: 1단으로 정리 (본문 다음에 사이드바) ---------- */
+@media (max-width: 60rem) {
+  .page-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "main"
+      "sidebar";
+    gap: 2.25rem;
+  }
+
+  .sidebar {
+    border-top: 2px solid var(--border-soft);
+    padding-top: 1.25rem;
   }
 }
 
 /* ---------- 작은 화면 ---------- */
 @media (max-width: 40rem) {
-  h1 {
+  main h1 {
     font-size: 1.65rem;
   }
 
@@ -596,16 +1087,44 @@ code {
     font-size: 1.3rem;
   }
 
+  .header-bar {
+    align-items: flex-start;
+  }
+
+  .site-brand {
+    font-size: 1.55rem;
+  }
+
   .nav-list a {
-    padding: 0.45rem 0.65rem;
+    padding: 0.5rem 0.7rem;
+  }
+
+  .edu-table {
+    font-size: 0.9rem;
+  }
+
+  .edu-table th,
+  .edu-table td {
+    padding: 0.6rem 0.5rem;
+  }
+
+  .edu-table .row-summary {
+    font-size: 0.85rem;
   }
 }
 
 /* ---------- 인쇄 ---------- */
 @media print {
   .skip-link,
-  .display-tools {
+  .display-tools,
+  .edu-tools,
+  .sidebar,
+  .site-header .main-nav {
     display: none !important;
+  }
+
+  .page-layout {
+    display: block;
   }
 
   a {

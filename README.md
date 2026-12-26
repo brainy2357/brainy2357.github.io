@@ -15,20 +15,29 @@
 ```
 brainy-blog/
 ├── .nojekyll                              GitHub Pages가 폴더·밑줄 파일을 그대로 제공
-├── index.html                             홈: 브랜드 소개, 최신 글, 세 가지 이야기, 앱 요약
+├── index.html                             홈: 공지 배너, 최신 글, 전체 글 게시판, 교육자료 최신, 공개 앱·도구, 세 가지 이야기
 ├── 404.html                               없는 주소 안내 페이지 (루트 절대 경로 사용)
 ├── favicon.ico                            브라우저 기본 파비콘 (16/32/48 멀티 사이즈)
 ├── posts/
-│   ├── index.html                         글 목록 (카테고리별 이동 링크)
+│   ├── index.html                         전체 글 목록 (카테고리별 이동 링크)
 │   ├── 2026-12-25-third-lens-ep01.html    1편 정식 글 (세계관 편)
 │   ├── 2026-12-26-brainy-cleaner-release.html 2편 정식 글 (Brainy Cleaner 공개, 새 글은 이 파일을 복사해 작성)
 │   └── 2026-12-25-third-lens-template.html  예전 템플릿 주소 → 1편 정식 주소로 이동하는 안내 페이지
+├── edu/
+│   ├── index.html                         교육자료 게시판 (분류 거르기·검색어 입력·게시판형 목록 표)
+│   ├── 2026-12-26-brainy-cleaner-guide.html  교육자료 1호 (Brainy Cleaner 화면낭독기·키보드 사용 안내)
+│   ├── how-to-upload.html                 교육자료 올리는 방법 안내 (운영자용)
+│   ├── _template.html                     새 교육자료 HTML 페이지 템플릿 (밑줄로 시작해 공개 페이지 검사에서 제외)
+│   ├── materials.json                     교육자료 목록 데이터 (제목·분류·날짜·형식·주소·한 줄 설명·검색어)
+│   └── files/                             올린 PDF·문서 파일이 복사되는 폴더 (첫 파일을 올리면 생김)
 ├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아)
 ├── apps/brainy-cleaner/index.html          Brainy Cleaner 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
 ├── about/index.html                       소개: 최상민, 나감이, 접근성 선언, 이메일·GitHub 문의 창구
 ├── assets/
-│   ├── style.css                          CSS 변수 기반 라이트/고대비 다크, 글자 크기, 스킵 링크, 초점
+│   ├── style.css                          CSS 변수 기반 라이트/고대비 다크, 글자 크기, 스킵 링크, 초점,
+│   │                                      머리글 배너·가로 탭·좌측 사이드바 2단 레이아웃, 게시판 표
 │   ├── a11y.js                            테마 전환, 글자 크기 3단계, aria-live 안내 (의존성 없음)
+│   ├── edu.js                             교육자료 분류 거르기·검색어 거르기, 결과 건수 aria-live 안내
 │   ├── favicon.svg                        세 번째 렌즈 파비콘 (SVG, 세 겹 렌즈 표식)
 │   ├── favicon-16.png                     파비콘 16×16 PNG
 │   ├── favicon-32.png                     파비콘 32×32 PNG
@@ -38,9 +47,21 @@ brainy-blog/
 ├── sitemap.xml                            사이트맵 (검색엔진·AI 크롤러용)
 ├── robots.txt                             모든 크롤러 허용 + 사이트맵 위치
 ├── tools/check_site.py                    자동 점검 스크립트 (Python 표준 라이브러리만 사용)
+├── tools/add_edu.py                       교육자료 등록·목록 다시 그리기 스크립트
 ├── accessibility-checklist.md             센스리더·NVDA·VoiceOver·TalkBack 검증 체크리스트
 └── README.md                              이 문서
 ```
+
+## 공통 레이아웃 (네이버 블로그·카페형)
+
+모든 페이지가 같은 뼈대를 씁니다. 페이지를 새로 만들 때는 기존 페이지에서 `<body>` 부분을 복사해 아래 순서를 그대로 지킵니다.
+
+1. 본문 바로가기 링크 → `aria-live` 안내 영역
+2. `<header class="site-header">`: 타이틀 배너(브랜드·한 줄 소개·화면 표시 설정 버튼) + 가로 탭 `<nav aria-label="주요 메뉴">` (`홈 | 전체 글 | 교육자료 | 앱과 도구 | 소개`, 현재 페이지에만 `aria-current="page"`)
+3. `<div class="container page-layout">` 안에 `<main id="main-content" tabindex="-1" class="page-main">`을 먼저, 그 다음 `<aside class="sidebar" aria-label="운영자 정보와 카테고리 메뉴">`(프로필 카드·`<nav aria-label="카테고리 메뉴">`·`<nav aria-label="최근 글 빠른 이동">`)을 둡니다. 화면에서는 CSS 그리드로 사이드바가 왼쪽에 오고, 좁은 화면(60rem 이하)에서는 본문 아래에 1단으로 내려갑니다.
+4. `<footer class="site-footer">`: 공개 문의(`mailto:brainy2357@gmail.com`)와 GitHub Issues 링크
+
+색은 흰 바탕에 포인트 그린(#03A94D)·딥 그린(#028A3D)을 강조선에만 쓰고, 글자와 링크는 WCAG AAA(7:1 이상) 대비인 `#015a2c` 계열입니다(다크 모드는 민트 `#9fe6b8`). `tools/check_site.py`가 사이드바·탭 구성·교육자료 목록까지 검사합니다.
 
 ## 로컬에서 미리 보기
 
@@ -73,7 +94,8 @@ python3 -m http.server 8000 --directory brainy-blog
    - 제목 계층은 `h1` 하나 → `h2` → `h3` 순서를 지키고, 단계를 건너뛰지 않습니다.
 3. **목록 반영**
    - `posts/index.html`: 해당 카테고리 목록에 글 카드 추가, 위쪽 개수 문구와 필터 링크의 `(n편)` 수정
-   - `index.html`: "최신 글" 카드를 새 글로 바꾸고 "전체 글 목록 보기 (현재 n편)" 수정
+   - `index.html`: "최신 글" 카드와 "전체 글 게시판" 목록을 새 글로 바꾸고 "전체 글 목록 보기 (현재 n편)" 수정
+   - 모든 페이지 사이드바의 `최근 글` 2건과 `카테고리` 개수(`전체 글 (n)`, 카테고리별 `(n)`)를 새 글에 맞게 수정(글 목록·상세·교육자료·앱·소개·404 페이지의 `<aside>` 부분)
 4. **피드와 사이트맵 반영**
    - `feed.xml`: `<entry>` 추가, 맨 위 `<updated>` 날짜 수정
    - `sitemap.xml`: 새 글의 `<url>` 추가
@@ -81,6 +103,41 @@ python3 -m http.server 8000 --directory brainy-blog
    `python3 tools/check_site.py` → "모든 점검 통과" 확인. 오류가 있으면 고친 뒤 다시 실행합니다.
 6. **발행**
    운영자 승인 후 커밋·push합니다. push 뒤 GitHub Actions(Pages) 빌드가 끝나면 실제 주소를 확인합니다.
+
+## 교육자료 올리기 (`/edu/`)
+
+교육자료 게시판은 `edu/index.html` 한 곳에서 목록을 보여 주고, 자료 정보는 `edu/materials.json`에 모아 둡니다. 목록 표(`EDU_LIST_START`~`EDU_LIST_END`)와 홈의 최신 교육자료 칸(`EDU_LATEST_START`~`EDU_LATEST_END`)은 `tools/add_edu.py`가 다시 그립니다.
+
+분류는 `AI 활용`, `접근성·보조기기`, `개발·도구`, `기타` 네 가지입니다.
+
+### 방법 1 — 명령 한 번으로 파일 등록
+
+```
+python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보조기기" --format "PDF" \
+    --file "경로/자료.pdf" --summary "한 줄 설명" --keywords "검색어, 검색어"
+```
+
+- `--file`: 파일을 `edu/files/`로 복사하고 목록에 올립니다.
+- `--href "2026-12-27-slug.html"`: `edu/` 안에 직접 만든 HTML 페이지를 올립니다.
+- `--url "https://..."`: 다른 곳에 공개된 자료를 https 주소로 연결합니다.
+- `--date 2026-12-27`: 등록일(생략하면 오늘). `--format`을 생략하면 확장자로 정합니다.
+- 스크립트가 `edu/materials.json`, `edu/index.html`, `index.html`, `sitemap.xml`을 갱신하고 마지막에 `tools/check_site.py`를 실행합니다.
+- `python3 tools/add_edu.py list`로 등록 현황, `python3 tools/add_edu.py render`로 목록 표만 다시 그릴 수 있습니다.
+
+### 방법 2 — HTML 페이지로 직접 쓰기
+
+1. `edu/_template.html`을 `edu/2026-12-27-영문-슬러그.html`처럼 복사합니다.
+2. 파일 안의 대괄호 자리표시를 제목·요약·분류·등록일·본문으로 모두 바꾸고 안내 주석을 지웁니다(제목은 `h1` 하나 → `h2` → `h3`).
+3. `python3 tools/add_edu.py add --title ... --category ... --format "HTML 문서" --href "2026-12-27-영문-슬러그.html" --summary "..."`로 등록하고 `python3 tools/check_site.py`로 점검합니다.
+
+### 방법 3 — 피클에게 맡기기
+
+피클 앱 대화창에 파일이나 내용을 주고 "교육자료 게시판에 올려 줘"라고 말하면 분류와 요약을 정해 같은 방식으로 등록하고 점검·배포까지 마칩니다. 자세한 안내는 게시판의 `edu/how-to-upload.html`에도 있습니다.
+
+### 올리기 전 확인
+
+- 개인정보(전화번호·개인 이메일·주소·내부 문서)와 허락 없는 남의 글·사진이 없는지 봅니다.
+- 밑줄로 시작하는 `edu/_template.html`은 템플릿이라 공개 페이지 검사에서 제외되고 사이트맵에도 넣지 않습니다.
 
 ## 글쓰기 문체 (운영자 문체 가이드 요약)
 
@@ -147,3 +204,5 @@ python3 -m http.server 8000 --directory brainy-blog
 - 2026-12-26: 파비콘(`favicon.svg`·PNG·`favicon.ico`·`apple-touch-icon.png`)과 공유 미리보기 이미지(`assets/og-image.png`), Open Graph·Twitter Card 메타 태그를 전 페이지에 추가. 공개 접근성 문의 창구 `brainy2357@gmail.com`을 바닥글·소개·앱·글 하단에 추가하고 `check_site.py` 검사를 보강
 - 2026-12-26: Brainy Cleaner 0.1.2 소개 페이지(`apps/brainy-cleaner/index.html`) 추가, 앱과 도구·홈의 공개 상태 반영
 - 2026-12-26: 2편 「시각장애인이 AI로 직접 만든 PC 정리 도구, Brainy Cleaner 공개」 정식 발행 (`posts/2026-12-26-brainy-cleaner-release.html`), 홈·글 목록·`feed.xml`·`sitemap.xml` 반영, Brainy Cleaner 소개 페이지에 2편 글 링크 추가
+- 2026-12-26: 네이버 블로그·카페형 디자인 개편 — 흰 바탕+포인트 그린 머리글 배너, 가로 탭 메뉴(홈·전체 글·교육자료·앱과 도구·소개), 좌측 사이드바(프로필·카테고리·최근 글)+우측 본문 2단 레이아웃, 좁은 화면 1단 전환. 글 상세 이전/다음 글 링크 정리, 글 목록 제목을 '전체 글'로 변경
+- 2026-12-26: 교육자료 섹션(`/edu/`) 추가 — 분류 거르기·검색어 입력·결과 건수 안내·게시판형 목록 표(`edu/index.html`), 1호 안내서(`edu/2026-12-26-brainy-cleaner-guide.html`), 올리는 방법(`edu/how-to-upload.html`), 템플릿(`edu/_template.html`), 자료 데이터(`edu/materials.json`), 등록 스크립트(`tools/add_edu.py`), `assets/edu.js`. `feed.xml`·`sitemap.xml`·`check_site.py`에 `/edu/` 검사 반영

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교육자료 - 세 번째 렌즈</title>
+<meta name="description" content="세 번째 렌즈 교육자료 게시판입니다. 화면낭독기와 키보드로 따라 할 수 있는 AI 활용, 접근성·보조기기, 개발·도구 안내서와 요약 자료를 분류와 검색으로 찾아볼 수 있습니다.">
+<meta name="author" content="최상민">
+<link rel="canonical" href="https://brainy2357.github.io/edu/">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="세 번째 렌즈">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="교육자료 - 세 번째 렌즈">
+<meta property="og:description" content="세 번째 렌즈 교육자료 게시판입니다. 화면낭독기와 키보드로 따라 할 수 있는 AI 활용, 접근성·보조기기, 개발·도구 안내서와 요약 자료를 분류와 검색으로 찾아볼 수 있습니다.">
+<meta property="og:url" content="https://brainy2357.github.io/edu/">
+<meta property="og:image" content="https://brainy2357.github.io/assets/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="세 번째 렌즈 — 시각장애인 개발자의 접근성·AI·일상 기록">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="교육자료 - 세 번째 렌즈">
+<meta name="twitter:description" content="세 번째 렌즈 교육자료 게시판입니다. 화면낭독기와 키보드로 따라 할 수 있는 AI 활용, 접근성·보조기기, 개발·도구 안내서와 요약 자료를 분류와 검색으로 찾아볼 수 있습니다.">
+<meta name="twitter:image" content="https://brainy2357.github.io/assets/og-image.png">
+<meta name="twitter:image:alt" content="세 번째 렌즈 — 시각장애인 개발자의 접근성·AI·일상 기록">
+<link rel="alternate" type="application/atom+xml" title="세 번째 렌즈 Atom 피드" href="../feed.xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+(function () {
+  try {
+    var d = document.documentElement;
+    d.className = d.className.replace("no-js", "js");
+    var t = window.localStorage.getItem("third-lens-theme");
+    if (t === "dark" || t === "light") { d.setAttribute("data-theme", t); }
+    var s = window.localStorage.getItem("third-lens-text-size");
+    if (s === "large" || s === "xlarge") { d.setAttribute("data-text-size", s); }
+  } catch (e) {}
+})();
+</script>
+<script defer src="../assets/a11y.js"></script>
+<script defer src="../assets/edu.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">본문 바로가기</a>
+<p id="a11y-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+
+<header class="site-header">
+  <div class="container header-bar">
+    <div class="site-identity">
+      <p class="site-brand"><a href="../index.html">세 번째 렌즈</a></p>
+      <p class="site-tagline">AI와 나감이와 다시 걷는 기록</p>
+    </div>
+    <div class="display-tools js-tools" role="group" aria-label="화면 표시 설정">
+      <button type="button" id="theme-toggle" class="tool-button" aria-pressed="false">고대비 다크 모드</button>
+      <div class="text-size-group" role="group" aria-label="글자 크기">
+        <span class="tools-caption" aria-hidden="true">글자 크기</span>
+        <button type="button" class="tool-button" data-text-size="normal" aria-pressed="true">기본</button>
+        <button type="button" class="tool-button" data-text-size="large" aria-pressed="false">크게</button>
+        <button type="button" class="tool-button" data-text-size="xlarge" aria-pressed="false">아주 크게</button>
+      </div>
+    </div>
+  </div>
+  <nav class="main-nav" aria-label="주요 메뉴">
+    <div class="container">
+      <ul class="nav-list">
+        <li><a href="../index.html">홈</a></li>
+        <li><a href="../posts/index.html">전체 글</a></li>
+        <li><a href="../edu/index.html" aria-current="page">교육자료</a></li>
+        <li><a href="../apps/index.html">앱과 도구</a></li>
+        <li><a href="../about/index.html">소개</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<div class="container page-layout">
+  <main id="main-content" tabindex="-1" class="page-main">
+    <h1>교육자료</h1>
+    <p class="lead">강의와 실습에 바로 쓸 수 있는 안내서와 요약 자료를 모아 두는 게시판입니다.</p>
+    <p>화면낭독기와 키보드로 따라 할 수 있도록 자료는 간결한 HTML 문서로 올리는 것을 원칙으로 합니다. PDF나 문서 파일, 다른 곳에 공개한 자료도 형식 열로 구분해 함께 안내합니다.</p>
+
+    <p class="notice-bar"><strong>처음 보셨나요?</strong> 이 게시판에 자료를 올리는 방법은 <a href="how-to-upload.html">교육자료 올리는 방법 안내</a>에 정리해 두었습니다.</p>
+
+    <article class="board" aria-labelledby="edu-list-heading">
+      <h2 id="edu-list-heading">자료 목록</h2>
+
+      <div class="edu-tools">
+        <div class="filter-group" role="group" aria-labelledby="edu-filter-caption">
+          <p class="filter-caption" id="edu-filter-caption">분류</p>
+          <ul class="filter-list">
+            <li><button type="button" class="filter-button" data-filter="all" aria-pressed="true">전체</button></li>
+            <li><button type="button" class="filter-button" data-filter="ai" aria-pressed="false">AI 활용</button></li>
+            <li><button type="button" class="filter-button" data-filter="access" aria-pressed="false">접근성·보조기기</button></li>
+            <li><button type="button" class="filter-button" data-filter="dev" aria-pressed="false">개발·도구</button></li>
+            <li><button type="button" class="filter-button" data-filter="etc" aria-pressed="false">기타</button></li>
+          </ul>
+        </div>
+        <div class="edu-search">
+          <label for="edu-search">자료 검색어</label>
+          <input type="search" id="edu-search" name="edu-search" autocomplete="off" placeholder="예: Brainy Cleaner, 단축키, 접근성">
+        </div>
+      </div>
+
+      <p id="edu-count" class="edu-count" role="status" aria-live="polite" aria-atomic="true">전체 1건을 모두 보여 주고 있습니다.</p>
+
+      <div class="board-wrap">
+        <table class="edu-table">
+          <caption>교육자료 목록 — 분류, 제목, 등록일, 형식 순</caption>
+          <thead>
+            <tr>
+              <th scope="col">분류</th>
+              <th scope="col">제목</th>
+              <th scope="col">등록일</th>
+              <th scope="col">형식</th>
+            </tr>
+          </thead>
+          <tbody id="edu-list">
+<!-- EDU_LIST_START -->
+<tr data-category="access" data-keywords="brainy cleaner, 단축키, 센스리더, nvda, 키보드, 화면낭독기, pc 정리 접근성·보조기기 html 문서">
+  <td><span class="badge">접근성·보조기기</span></td>
+  <td class="col-title"><a href="2026-12-26-brainy-cleaner-guide.html">Brainy Cleaner 화면낭독기·키보드 사용 안내</a><span class="row-summary">PC 정리 도구 Brainy Cleaner를 키보드 단축키와 화면낭독기로 쓰는 방법을 순서대로 정리한 학습용 안내서입니다.</span></td>
+  <td class="col-date"><time datetime="2026-12-26">2026-12-26</time></td>
+  <td class="col-format">HTML 문서</td>
+</tr>
+<tr id="edu-empty" hidden>
+  <td colspan="4">조건에 맞는 자료가 없습니다. 검색어를 지우거나 다른 분류를 골라 주세요.</td>
+</tr>
+<!-- EDU_LIST_END -->
+          </tbody>
+        </table>
+      </div>
+      <noscript>
+        <p>분류 거르기와 검색은 JavaScript를 켜면 쓸 수 있습니다. 지금은 모든 자료가 그대로 보입니다.</p>
+      </noscript>
+    </article>
+
+    <nav class="post-nav" aria-label="다른 페이지로 이동">
+      <p><a href="../index.html">세 번째 렌즈 홈으로 이동</a></p>
+      <p><a href="../posts/index.html">전체 글 목록 보기</a></p>
+    </nav>
+  </main>
+
+<aside class="sidebar" aria-label="운영자 정보와 카테고리 메뉴">
+  <section class="profile-card" aria-label="운영자 프로필">
+    <h2 class="side-heading">운영자</h2>
+    <p class="profile-name">최상민 <span class="profile-handle">(brainy2357)</span></p>
+    <p class="profile-bio">스크린리더와 AI라는 세 번째 렌즈로 다시 세상과 마주 서며, 직접 만든 앱과 안내견 나감이와의 동행을 기록합니다.</p>
+    <ul class="profile-links">
+      <li>문의 메일: <a href="mailto:brainy2357@gmail.com">brainy2357@gmail.com</a></li>
+      <li><a href="https://github.com/brainy2357">GitHub @brainy2357 프로필 보기</a></li>
+      <li><a href="../about/index.html">운영자·접근성 선언 소개</a></li>
+    </ul>
+  </section>
+  <nav class="side-nav" aria-label="카테고리 메뉴">
+    <h2 class="side-heading">카테고리</h2>
+    <ul class="side-list">
+      <li><a href="../posts/index.html">전체 글 <span class="count">(2)</span></a></li>
+      <li><a href="../posts/index.html#cat-lens">세 번째 렌즈 · AI와 도구 <span class="count">(2)</span></a></li>
+      <li><a href="../posts/index.html#cat-nagami">민이랑 나감이 <span class="count">(0)</span></a></li>
+      <li><a href="../posts/index.html#cat-again">다시 세상과 마주 서다 <span class="count">(0)</span></a></li>
+      <li><a href="../edu/index.html">교육자료 <span class="count">(게시판)</span></a></li>
+      <li><a href="../apps/index.html">앱과 도구 <span class="count">(3)</span></a></li>
+    </ul>
+  </nav>
+  <nav class="side-nav" aria-label="최근 글 빠른 이동">
+    <h2 class="side-heading">최근 글</h2>
+    <ul class="side-list side-recent">
+      <li><a href="../posts/2026-12-26-brainy-cleaner-release.html">시각장애인이 AI로 직접 만든 PC 정리 도구, Brainy Cleaner 공개</a></li>
+      <li><a href="../posts/2026-12-25-third-lens-ep01.html">안경, 카메라, 그리고 AI — 나의 세 번째 렌즈</a></li>
+    </ul>
+  </nav>
+</aside>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-brand">세 번째 렌즈 — AI와 나감이와 다시 걷는 기록</p>
+    <ul class="footer-links">
+      <li><a href="../about/index.html#accessibility">접근성 선언 읽기</a></li>
+      <li><a href="../feed.xml">Atom 피드 구독하기</a></li>
+      <li><a href="https://github.com/brainy2357">GitHub @brainy2357 프로필 보기</a></li>
+    </ul>
+    <p class="footer-contact">접근성 오류나 불편한 점은 이메일 <a href="mailto:brainy2357@gmail.com">brainy2357@gmail.com</a> 또는 <a href="https://github.com/brainy2357/brainy2357.github.io/issues">GitHub Issues</a>로 알려 주세요.</p>
+    <p class="footer-note"><small>© 2026 최상민. 광고, 추적기, 쿠키 배너 없이 운영합니다.</small></p>
+  </div>
+</footer>
+</body>
+</html>

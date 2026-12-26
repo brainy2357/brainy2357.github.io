@@ -11,13 +11,19 @@
     파비콘·apple-touch-icon 링크와 파일, Open Graph·Twitter Card 메타 태그,
     접근성 문의 이메일 창구(mailto:brainy2357@gmail.com)
   · CSS: :focus-visible 3px 외곽선, prefers-color-scheme, prefers-reduced-motion,
-    70ch 폭, line-height 1.75, 글자 크기 3단계, 색상 대비(WCAG AAA 7:1 지향)
+    70ch 폭, line-height 1.75, 글자 크기 3단계, 색상 대비(WCAG AAA 7:1 지향),
+    가로 탭·사이드바 2단 레이아웃·게시판 표 규칙
+  · 레이아웃: 모든 페이지에 <aside aria-label>, <nav aria-label="주요 메뉴"> 탭 5개 순서,
+    <nav aria-label="카테고리 메뉴"> 링크, <nav aria-label="최근 글 빠른 이동">
+  · 교육자료: edu/materials.json ↔ edu/index.html 목록 표 일치, 분류 거르기 버튼·검색 입력·건수 안내,
+    edu.js, feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
   · 파일: .nojekyll, 필수 파일, 파비콘·OG 이미지, feed.xml(Atom), sitemap.xml, robots.txt
   · 개인정보: 개인 이메일(@gmail.com, @naver.com)·휴대폰 번호 패턴이 없는지
     (단, 운영자가 공개 문의 창구로 지정한 brainy2357@gmail.com만 허용)
 오류가 하나라도 있으면 종료 코드 1을 돌려줍니다.
 """
 
+import json
 import os
 import re
 import sys
@@ -35,7 +41,20 @@ PUBLIC_CONTACT_EMAIL = "brainy2357@gmail.com"
 ALLOWED_PUBLIC_EMAILS = {PUBLIC_CONTACT_EMAIL}
 # 정식 글로 곧바로 이동하는 안내 페이지 (og:title·og:url을 목적지 글 기준으로 둔다)
 REDIRECT_PAGES = {"posts/2026-12-25-third-lens-template.html"}
-MAIN_NAV_PAGES = {"index.html", "posts/index.html", "apps/index.html", "about/index.html"}
+MAIN_NAV_PAGES = {"index.html", "posts/index.html", "edu/index.html", "apps/index.html", "about/index.html"}
+# 가로 메인 내비게이션 탭이 가리켜야 하는 페이지 (순서는 화면에 보이는 순서)
+MAIN_NAV_TARGETS = ["index.html", "posts/index.html", "edu/index.html", "apps/index.html", "about/index.html"]
+# 사이드바 카테고리 메뉴가 반드시 가리켜야 하는 곳
+SIDEBAR_TARGETS = [
+    "posts/index.html",
+    "posts/index.html#cat-lens",
+    "posts/index.html#cat-nagami",
+    "posts/index.html#cat-again",
+    "edu/index.html",
+    "apps/index.html",
+]
+EDU_CATEGORIES = ["AI 활용", "접근성·보조기기", "개발·도구", "기타"]
+EDU_FILTER_CODES = ["all", "ai", "access", "dev", "etc"]
 BANNED_LINK_TEXTS = {"여기", "여기 클릭", "클릭", "더 보기", "더보기", "링크", "click here", "here"}
 REQUIRED_FILES = [
     ".nojekyll",
@@ -44,10 +63,17 @@ REQUIRED_FILES = [
     "posts/index.html",
     "posts/2026-12-25-third-lens-template.html",
     "posts/2026-12-25-third-lens-ep01.html",
+    "edu/index.html",
+    "edu/how-to-upload.html",
+    "edu/2026-12-26-brainy-cleaner-guide.html",
+    "edu/_template.html",
+    "edu/materials.json",
     "apps/index.html",
     "about/index.html",
     "assets/style.css",
     "assets/a11y.js",
+    "assets/edu.js",
+    "tools/add_edu.py",
     "assets/favicon.svg",
     "assets/favicon-16.png",
     "assets/favicon-32.png",
@@ -80,6 +106,9 @@ class PageParser(HTMLParser):
         self.link_stack = []
         self.ids = []
         self.nav_labels = []
+        self.navs = []            # dict(label, hrefs)
+        self.open_navs = []
+        self.aside_labels = []
         self.articles = 0
         self.main_attrs = None
         self.live_polite = 0
@@ -118,11 +147,18 @@ class PageParser(HTMLParser):
             self.heading_stack.append([int(tag[1]), []])
         elif tag == "a":
             self.link_stack.append({"href": a.get("href"), "attrs": a, "text": []})
+            for nav_entry in self.open_navs:
+                nav_entry["hrefs"].append(a.get("href") or "")
             cls = (a.get("class") or "").split()
             if "skip-link" in cls and a.get("href") == "#main-content":
                 self.has_skip_link = True
         elif tag == "nav":
             self.nav_labels.append(a.get("aria-label") or "")
+            entry = {"label": a.get("aria-label") or "", "hrefs": []}
+            self.navs.append(entry)
+            self.open_navs.append(entry)
+        elif tag == "aside":
+            self.aside_labels.append(a.get("aria-label") or "")
         elif tag == "article":
             self.articles += 1
         elif tag == "main":
@@ -148,6 +184,8 @@ class PageParser(HTMLParser):
             link = self.link_stack.pop()
             link["text"] = " ".join("".join(link["text"]).split())
             self.links.append(link)
+        elif tag == "nav" and self.open_navs:
+            self.open_navs.pop()
 
     def handle_data(self, data):
         if self.in_title:
@@ -246,8 +284,12 @@ def main():
     html_pages = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+        dirnames[:] = [d for d in dirnames if d != "files"]
         for name in filenames:
             if name.endswith(".html"):
+                # 밑줄로 시작하는 파일(edu/_template.html)은 복사해 쓰는 템플릿이라 공개 페이지 검사에서 뺀다.
+                if name.startswith("_"):
+                    continue
                 html_pages.append(rel_to_root(os.path.join(dirpath, name)))
     html_pages.sort()
     pages = {}
@@ -387,6 +429,26 @@ def main():
             err(tag + '<nav aria-label="주요 메뉴"> 없음')
         if p.articles < 1:
             err(tag + "<article> 없음")
+        if not any(label.strip() for label in p.aside_labels):
+            err(tag + '<aside aria-label="..."> 사이드바 없음')
+        main_nav = next((n for n in p.navs if n["label"] == "주요 메뉴"), None)
+        if main_nav is not None:
+            resolved_main = [rel_to_root(resolve_internal(rel, h)[0]) for h in main_nav["hrefs"]]
+            if resolved_main != MAIN_NAV_TARGETS:
+                err(tag + "가로 메인 탭 구성이 다름: %r (기대: %r)" % (resolved_main, MAIN_NAV_TARGETS))
+        side_nav = next((n for n in p.navs if n["label"] == "카테고리 메뉴"), None)
+        if side_nav is None:
+            err(tag + '<nav aria-label="카테고리 메뉴"> 없음')
+        else:
+            resolved_side = []
+            for h in side_nav["hrefs"]:
+                target, frag = resolve_internal(rel, h)
+                resolved_side.append(rel_to_root(target) + (("#" + frag) if frag else ""))
+            for want in SIDEBAR_TARGETS:
+                if want not in resolved_side:
+                    err(tag + "카테고리 메뉴에 빠진 링크: " + want)
+        if not any(n["label"] == "최근 글 빠른 이동" for n in p.navs):
+            err(tag + '<nav aria-label="최근 글 빠른 이동"> 없음')
 
         # 6) aria-current="page"
         current_links = [l for l in p.links if "aria-current" in l["attrs"]]
@@ -505,7 +567,15 @@ def main():
             'html[data-text-size="large"]',
             'html[data-text-size="xlarge"]',
             '.tool-button[aria-pressed="true"]',
+            ".filter-button[aria-pressed=\"true\"]",
             "@media (forced-colors: active)",
+            ".page-layout",
+            "grid-template-areas",
+            "@media (max-width: 60rem)",
+            '.nav-list a[aria-current="page"]',
+            ".edu-table",
+            "--green: #03a94d",
+            "--green-deep: #028a3d",
         ]:
             if needle not in css:
                 err("style.css에 필요한 규칙 없음: " + needle)
@@ -565,6 +635,76 @@ def main():
         if js.count("{") != js.count("}"):
             warn("a11y.js 중괄호 개수가 다름 (문자열 안 중괄호일 수 있음)")
 
+    # ---------- 교육자료 게시판 (edu.js·materials.json·목록 표) ----------
+    edu_js_path = os.path.join(ROOT, "assets/edu.js")
+    if os.path.isfile(edu_js_path):
+        with open(edu_js_path, "r", encoding="utf-8") as fh:
+            edu_js = fh.read()
+        for needle in ["data-filter", "aria-pressed", 'setAttribute("hidden"', "edu-count", "edu-search"]:
+            if needle not in edu_js:
+                err("edu.js에 필요한 코드 없음: " + needle)
+        if "eval(" in edu_js:
+            err("edu.js에 eval 사용")
+        if edu_js.count("{") != edu_js.count("}"):
+            warn("edu.js 중괄호 개수가 다름 (문자열 안 중괄호일 수 있음)")
+
+    materials_path = os.path.join(ROOT, "edu/materials.json")
+    edu_materials = []
+    if os.path.isfile(materials_path):
+        try:
+            with open(materials_path, "r", encoding="utf-8") as fh:
+                edu_materials = json.load(fh)
+        except ValueError as exc:
+            err("edu/materials.json JSON 오류: " + str(exc))
+            edu_materials = []
+        if not isinstance(edu_materials, list):
+            err("edu/materials.json 뿌리가 목록이 아님")
+            edu_materials = []
+    seen_edu_ids = set()
+    seen_edu_hrefs = set()
+    for idx, item in enumerate(edu_materials, 1):
+        label = "edu/materials.json %d번째 항목" % idx
+        if not isinstance(item, dict):
+            err(label + "이 객체가 아님")
+            continue
+        for key in ("id", "title", "category", "date", "format", "href", "summary"):
+            if not str(item.get(key, "")).strip():
+                err(label + "에 " + key + " 값이 없음")
+        if item.get("category") not in EDU_CATEGORIES:
+            err(label + "의 분류가 허용 목록 밖: " + repr(item.get("category")))
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(item.get("date", ""))):
+            err(label + "의 date 형식이 YYYY-MM-DD가 아님: " + repr(item.get("date")))
+        href = str(item.get("href", ""))
+        if href.startswith("https://"):
+            pass
+        elif href.startswith("http://"):
+            err(label + "의 href가 https가 아님: " + href)
+        else:
+            target = os.path.normpath(os.path.join(ROOT, "edu", href))
+            if not os.path.isfile(target):
+                err(label + "의 파일이 없음: edu/" + href)
+        if item.get("id") in seen_edu_ids:
+            err("edu/materials.json id 중복: " + str(item.get("id")))
+        seen_edu_ids.add(item.get("id"))
+        if href in seen_edu_hrefs:
+            err("edu/materials.json href 중복: " + href)
+        seen_edu_hrefs.add(href)
+        if "edu/index.html" in pages and ('href="%s"' % href) not in pages["edu/index.html"].raw_text:
+            err("edu/index.html 목록 표에 빠진 자료: " + href + " — python3 tools/add_edu.py render 로 다시 그리세요")
+
+    if "edu/index.html" in pages:
+        edu_text = pages["edu/index.html"].raw_text
+        for code in EDU_FILTER_CODES:
+            if ('data-filter="%s"' % code) not in edu_text:
+                err("edu/index.html에 분류 거르기 버튼 없음: " + code)
+        for needle in ['id="edu-search"', '<label for="edu-search"', 'id="edu-count"', 'scope="col">분류<', 'scope="col">제목<', 'scope="col">등록일<', 'scope="col">형식<', "EDU_LIST_START", "EDU_LIST_END"]:
+            if needle not in edu_text:
+                err("edu/index.html에 필요한 요소 없음: " + needle)
+        row_count = len(re.findall(r'<tr data-category="', edu_text))
+        if row_count != len(edu_materials):
+            err("edu/index.html 목록 행 %d개가 edu/materials.json %d건과 다름 — python3 tools/add_edu.py render 로 다시 그리세요" % (row_count, len(edu_materials)))
+        notes.append("교육자료 게시판: 자료 %d건, 목록 행 %d개" % (len(edu_materials), row_count))
+
     # ---------- feed.xml ----------
     feed_path = os.path.join(ROOT, "feed.xml")
     if os.path.isfile(feed_path):
@@ -593,6 +733,13 @@ def main():
                     rel = rel + "index.html"
                 if rel and not os.path.isfile(os.path.join(ROOT, rel)):
                     err("feed.xml entry 링크 파일 없음: " + href)
+            edu_entry_links = []
+            for entry in entries:
+                link_el = entry.find(ns + "link")
+                if link_el is not None:
+                    edu_entry_links.append(link_el.get("href") or "")
+            if not any(h.startswith(BASE_URL + "edu/") for h in edu_entry_links):
+                err("feed.xml에 교육자료(/edu/) entry 없음")
             notes.append("feed.xml: entry %d개, Atom 형식 정상" % len(entries))
         except ET.ParseError as exc:
             err("feed.xml XML 오류: " + str(exc))
@@ -616,6 +763,16 @@ def main():
                     rel = rel + "index.html"
                 if rel and not os.path.isfile(os.path.join(ROOT, rel)):
                     err("sitemap.xml 파일 없음: " + loc)
+            for required in [BASE_URL + "edu/", BASE_URL + "edu/2026-12-26-brainy-cleaner-guide.html"]:
+                if required not in locs:
+                    err("sitemap.xml에 빠진 주소: " + required)
+            for item in edu_materials:
+                if isinstance(item, dict):
+                    href = str(item.get("href", ""))
+                    if href.endswith(".html") and not href.startswith("https://"):
+                        need = BASE_URL + "edu/" + href
+                        if need not in locs:
+                            err("sitemap.xml에 빠진 교육자료 주소: " + need)
             notes.append("sitemap.xml: URL %d개 정상" % len(locs))
         except ET.ParseError as exc:
             err("sitemap.xml XML 오류: " + str(exc))
@@ -631,7 +788,7 @@ def main():
             err("robots.txt에 Sitemap 주소 없음")
 
     # ---------- 개인정보 패턴 (사이트 파일 전체) ----------
-    scan_exts = {".html", ".css", ".js", ".xml", ".txt", ".md", ".py"}
+    scan_exts = {".html", ".css", ".js", ".xml", ".txt", ".md", ".py", ".json"}
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if not d.startswith(".")]
         for name in filenames:
