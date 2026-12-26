@@ -20,7 +20,8 @@ brainy-blog/
 ├── favicon.ico                            브라우저 기본 파비콘 (16/32/48 멀티 사이즈)
 ├── posts/
 │   ├── index.html                         글 목록 (카테고리별 이동 링크)
-│   ├── 2026-12-25-third-lens-ep01.html    1편 정식 글 (새 글은 이 파일을 복사해 작성)
+│   ├── 2026-12-25-third-lens-ep01.html    1편 정식 글 (세계관 편)
+│   ├── 2026-12-26-brainy-cleaner-release.html 2편 정식 글 (Brainy Cleaner 공개, 새 글은 이 파일을 복사해 작성)
 │   └── 2026-12-25-third-lens-template.html  예전 템플릿 주소 → 1편 정식 주소로 이동하는 안내 페이지
 ├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아)
 ├── apps/brainy-cleaner/index.html          Brainy Cleaner 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
@@ -60,8 +61,8 @@ python3 -m http.server 8000 --directory brainy-blog
 ## 새 글 추가 절차
 
 1. **최근 글 복사**
-   최근 글 `posts/2026-12-25-third-lens-ep01.html`을 `posts/YYYY-MM-DD-영문-슬러그.html`로 복사합니다.
-   예: `cp posts/2026-12-25-third-lens-ep01.html posts/2027-01-05-brainy-cleaner-release.html`
+   최근 글 `posts/2026-12-26-brainy-cleaner-release.html`을 `posts/YYYY-MM-DD-영문-슬러그.html`로 복사합니다.
+   예: `cp posts/2026-12-26-brainy-cleaner-release.html posts/2027-01-05-next-post.html`
 2. **글 파일 고치기**
    - `<title>글 제목 - 세 번째 렌즈</title>`
    - `<meta name="description" content="...">` (한두 문장 요약)
@@ -145,3 +146,4 @@ python3 -m http.server 8000 --directory brainy-blog
 - 2026-12-26: 1편 「안경, 카메라, 그리고 AI — 나의 세 번째 렌즈」 정식 발행 (`posts/2026-12-25-third-lens-ep01.html`), 공지모아 1.3.0 정식 출시 반영, 공개 페이지 자리표시 검사 추가
 - 2026-12-26: 파비콘(`favicon.svg`·PNG·`favicon.ico`·`apple-touch-icon.png`)과 공유 미리보기 이미지(`assets/og-image.png`), Open Graph·Twitter Card 메타 태그를 전 페이지에 추가. 공개 접근성 문의 창구 `brainy2357@gmail.com`을 바닥글·소개·앱·글 하단에 추가하고 `check_site.py` 검사를 보강
 - 2026-12-26: Brainy Cleaner 0.1.2 소개 페이지(`apps/brainy-cleaner/index.html`) 추가, 앱과 도구·홈의 공개 상태 반영
+- 2026-12-26: 2편 「시각장애인이 AI로 직접 만든 PC 정리 도구, Brainy Cleaner 공개」 정식 발행 (`posts/2026-12-26-brainy-cleaner-release.html`), 홈·글 목록·`feed.xml`·`sitemap.xml` 반영, Brainy Cleaner 소개 페이지에 2편 글 링크 추가
