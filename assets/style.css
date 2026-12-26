@@ -569,6 +569,12 @@ blockquote.motto p {
   font-weight: 700;
 }
 
+/* 제목 칸은 긴 낱말이 있어도 표 너비를 밀어내지 않게 필요할 때만 글자 안에서 줄바꿈한다 */
+.board-table .col-title,
+.edu-table .col-title {
+  overflow-wrap: anywhere;
+}
+
 .board-table .row-summary,
 .edu-table .row-summary {
   display: block;
