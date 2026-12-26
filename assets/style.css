@@ -1100,16 +1100,23 @@ pre code {
   }
 
   .edu-table {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
   }
 
   .edu-table th,
   .edu-table td {
-    padding: 0.6rem 0.5rem;
+    padding: 0.45rem 0.4rem;
+  }
+
+  /* 작은 화면에서는 분류 배지와 날짜·형식도 줄바꿈해 표가 화면 안에 들어오게 한다 */
+  .edu-table .badge,
+  .edu-table .col-date,
+  .edu-table .col-format {
+    white-space: normal;
   }
 
   .edu-table .row-summary {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
 }
 
