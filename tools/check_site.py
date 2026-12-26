@@ -7,11 +7,14 @@
   · HTML: lang="ko", title·description·viewport, h1 정확히 1개, 헤딩 계층 건너뛰기 없음,
     본문 바로가기 링크, 랜드마크(main·nav·article), aria-current="page",
     aria-live 안내 영역, 버튼 type, 이미지 alt, 중복 id, tabindex 남용,
-    내부 상대 링크·앵커 실존, 링크 이름(금지 문구), CSS·JS·피드 연결
+    내부 상대 링크·앵커 실존, 링크 이름(금지 문구), CSS·JS·피드 연결,
+    파비콘·apple-touch-icon 링크와 파일, Open Graph·Twitter Card 메타 태그,
+    접근성 문의 이메일 창구(mailto:brainy2357@gmail.com)
   · CSS: :focus-visible 3px 외곽선, prefers-color-scheme, prefers-reduced-motion,
     70ch 폭, line-height 1.75, 글자 크기 3단계, 색상 대비(WCAG AAA 7:1 지향)
-  · 파일: .nojekyll, 필수 파일, feed.xml(Atom), sitemap.xml, robots.txt
+  · 파일: .nojekyll, 필수 파일, 파비콘·OG 이미지, feed.xml(Atom), sitemap.xml, robots.txt
   · 개인정보: 개인 이메일(@gmail.com, @naver.com)·휴대폰 번호 패턴이 없는지
+    (단, 운영자가 공개 문의 창구로 지정한 brainy2357@gmail.com만 허용)
 오류가 하나라도 있으면 종료 코드 1을 돌려줍니다.
 """
 
@@ -25,6 +28,13 @@ from urllib.parse import urlsplit, unquote
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_URL = "https://brainy2357.github.io/"
 SITE_NAME = "세 번째 렌즈"
+OG_IMAGE_URL = BASE_URL + "assets/og-image.png"
+# 운영자가 공개 접근성 문의 창구로 지정해 사이트에 반드시 널어야 하는 이메일
+PUBLIC_CONTACT_EMAIL = "brainy2357@gmail.com"
+# 개인정보 검사에서 허용하는 유일한 공개 이메일. 다른 개인 이메일은 계속 차단한다.
+ALLOWED_PUBLIC_EMAILS = {PUBLIC_CONTACT_EMAIL}
+# 정식 글로 곧바로 이동하는 안내 페이지 (og:title·og:url을 목적지 글 기준으로 둔다)
+REDIRECT_PAGES = {"posts/2026-12-25-third-lens-template.html"}
 MAIN_NAV_PAGES = {"index.html", "posts/index.html", "apps/index.html", "about/index.html"}
 BANNED_LINK_TEXTS = {"여기", "여기 클릭", "클릭", "더 보기", "더보기", "링크", "click here", "here"}
 REQUIRED_FILES = [
@@ -38,6 +48,12 @@ REQUIRED_FILES = [
     "about/index.html",
     "assets/style.css",
     "assets/a11y.js",
+    "assets/favicon.svg",
+    "assets/favicon-16.png",
+    "assets/favicon-32.png",
+    "assets/apple-touch-icon.png",
+    "assets/og-image.png",
+    "favicon.ico",
     "feed.xml",
     "sitemap.xml",
     "robots.txt",
@@ -54,6 +70,7 @@ class PageParser(HTMLParser):
         self.title_parts = []
         self.in_title = False
         self.metas = {}
+        self.properties = {}
         self.links_rel = []        # (rel, href)
         self.stylesheets = []
         self.scripts = []
@@ -83,6 +100,8 @@ class PageParser(HTMLParser):
         elif tag == "meta":
             if "name" in a:
                 self.metas[a["name"].lower()] = a.get("content", "")
+            if "property" in a:
+                self.properties[(a["property"] or "").lower()] = a.get("content", "")
             if "charset" in a:
                 self.metas["charset"] = a.get("charset", "")
         elif tag == "link":
@@ -269,6 +288,74 @@ def main():
             err(tag + "meta charset=utf-8 없음")
         if not any(h.startswith("https://brainy2357.github.io/") for h in p.canonicals):
             err(tag + "canonical 링크가 https://brainy2357.github.io/ 기준이 아님")
+
+        # 2.5) 파비콘·apple-touch-icon 링크와 파일
+        icon_links = [href for rel_, href in p.links_rel if rel_ == "icon"]
+        apple_links = [href for rel_, href in p.links_rel if rel_ == "apple-touch-icon"]
+        for suffix, group, label in [
+            ("favicon.svg", icon_links, '<link rel="icon" type="image/svg+xml">'),
+            ("favicon-32.png", icon_links, '<link rel="icon" ... favicon-32.png>'),
+            ("favicon-16.png", icon_links, '<link rel="icon" ... favicon-16.png>'),
+            ("apple-touch-icon.png", apple_links, '<link rel="apple-touch-icon">'),
+        ]:
+            if not any((href or "").endswith(suffix) for href in group):
+                err(tag + "파비콘 링크 없음: " + label)
+        for href in icon_links + apple_links:
+            if not href or urlsplit(href).scheme:
+                continue
+            target, _ = resolve_internal(rel, href)
+            if not os.path.isfile(target):
+                err(tag + "파비콘 파일 없음: " + href)
+
+        # 2.6) Open Graph·Twitter Card 공유 미리보기 메타 태그
+        og = p.properties
+        og_type = og.get("og:type", "")
+        if og_type not in ("website", "article"):
+            err(tag + "og:type 없음 또는 잘못됨: " + repr(og_type))
+        if og.get("og:site_name") != SITE_NAME:
+            err(tag + "og:site_name이 '세 번째 렌즈'가 아님")
+        if og.get("og:locale") != "ko_KR":
+            err(tag + "og:locale이 ko_KR이 아님")
+        canonical = p.canonicals[0] if p.canonicals else ""
+        og_url = og.get("og:url", "")
+        if not og_url.startswith(BASE_URL):
+            err(tag + "og:url 없음 또는 절대 주소가 아님: " + repr(og_url))
+        elif og_url != canonical:
+            err(tag + "og:url이 canonical과 다름: %s / %s" % (og_url, canonical))
+        if not og.get("og:title", "").strip():
+            err(tag + "og:title 없음")
+        elif rel not in REDIRECT_PAGES and og.get("og:title") != p.title:
+            err(tag + "og:title이 title과 다름: " + repr(og.get("og:title")))
+        if not og.get("og:description", "").strip():
+            err(tag + "og:description 없음")
+        elif rel not in REDIRECT_PAGES and og.get("og:description") != p.metas.get("description", ""):
+            err(tag + "og:description이 meta description과 다름")
+        if og.get("og:image") != OG_IMAGE_URL:
+            err(tag + "og:image가 사이트 OG 이미지 주소가 아님: " + repr(og.get("og:image")))
+        if og.get("og:image:width") != "1200" or og.get("og:image:height") != "630":
+            err(tag + "og:image:width/height(1200x630) 없음")
+        if not og.get("og:image:alt", "").strip():
+            err(tag + "og:image:alt 없음")
+        if p.metas.get("twitter:card") != "summary_large_image":
+            err(tag + "twitter:card=summary_large_image 없음")
+        for key in ("twitter:title", "twitter:description", "twitter:image", "twitter:image:alt"):
+            if not p.metas.get(key, "").strip():
+                err(tag + key + " 없음")
+        if p.metas.get("twitter:title") != og.get("og:title"):
+            err(tag + "twitter:title이 og:title과 다름")
+        if p.metas.get("twitter:description") != og.get("og:description"):
+            err(tag + "twitter:description이 og:description과 다름")
+        if p.metas.get("twitter:image") != OG_IMAGE_URL:
+            err(tag + "twitter:image가 사이트 OG 이미지 주소가 아님")
+        if og_type == "article":
+            pub = og.get("article:published_time", "")
+            if not re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$", pub):
+                err(tag + "article:published_time 없음 또는 형식 오류: " + repr(pub))
+
+        # 2.7) 접근성 문의 이메일 창구
+        contact_mailto = "mailto:" + PUBLIC_CONTACT_EMAIL
+        if not any((l["href"] or "").strip().lower() == contact_mailto for l in p.links):
+            err(tag + "문의 이메일 링크 없음: " + contact_mailto)
 
         # 3) h1 정확히 1개 + 헤딩 계층
         h1_count = sum(1 for lvl, _ in p.headings if lvl == 1)
@@ -561,7 +648,10 @@ def main():
                 (r"\b01[0-9][-\s]?\d{3,4}[-\s]?\d{4}\b", "휴대폰 번호"),
             ]:
                 for m in re.finditer(pattern, content):
-                    err("%s에 %s로 보이는 문자열: %s" % (rel_to_root(path), label, m.group(0)))
+                    found = m.group(0).strip()
+                    if label == "개인 지메일 주소" and found.lower() in ALLOWED_PUBLIC_EMAILS:
+                        continue
+                    err("%s에 %s로 보이는 문자열: %s" % (rel_to_root(path), label, found))
 
     # ---------- 출력 ----------
     print("=" * 72)

@@ -524,6 +524,12 @@ blockquote.motto p {
   color: var(--muted);
 }
 
+.footer-contact {
+  max-width: var(--measure);
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- 인라인 코드 ---------- */
 code {
   padding: 0.05em 0.3em;

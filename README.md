@@ -17,15 +17,21 @@ brainy-blog/
 ├── .nojekyll                              GitHub Pages가 폴더·밑줄 파일을 그대로 제공
 ├── index.html                             홈: 브랜드 소개, 최신 글, 세 가지 이야기, 앱 요약
 ├── 404.html                               없는 주소 안내 페이지 (루트 절대 경로 사용)
+├── favicon.ico                            브라우저 기본 파비콘 (16/32/48 멀티 사이즈)
 ├── posts/
 │   ├── index.html                         글 목록 (카테고리별 이동 링크)
 │   ├── 2026-12-25-third-lens-ep01.html    1편 정식 글 (새 글은 이 파일을 복사해 작성)
 │   └── 2026-12-25-third-lens-template.html  예전 템플릿 주소 → 1편 정식 주소로 이동하는 안내 페이지
 ├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아)
-├── about/index.html                       소개: 최상민, 나감이, 접근성 선언, GitHub 링크
+├── about/index.html                       소개: 최상민, 나감이, 접근성 선언, 이메일·GitHub 문의 창구
 ├── assets/
 │   ├── style.css                          CSS 변수 기반 라이트/고대비 다크, 글자 크기, 스킵 링크, 초점
-│   └── a11y.js                            테마 전환, 글자 크기 3단계, aria-live 안내 (의존성 없음)
+│   ├── a11y.js                            테마 전환, 글자 크기 3단계, aria-live 안내 (의존성 없음)
+│   ├── favicon.svg                        세 번째 렌즈 파비콘 (SVG, 세 겹 렌즈 표식)
+│   ├── favicon-16.png                     파비콘 16×16 PNG
+│   ├── favicon-32.png                     파비콘 32×32 PNG
+│   ├── apple-touch-icon.png               iOS 홈 화면 아이콘 (180×180)
+│   └── og-image.png                       SNS 공유 미리보기 대표 이미지 (1200×630)
 ├── feed.xml                               Atom 피드 틀
 ├── sitemap.xml                            사이트맵 (검색엔진·AI 크롤러용)
 ├── robots.txt                             모든 크롤러 허용 + 사이트맵 위치
@@ -42,6 +48,14 @@ python3 -m http.server 8000 --directory brainy-blog
 
 브라우저에서 `http://localhost:8000/`을 엽니다. GitHub Pages에 올리면 디렉터리 주소(`/posts/` 등)도 열리지만, 로컬에서는 `index.html`을 붙인 상대 경로로 이동합니다.
 
+## 공유 미리보기·파비콘·문의 창구
+
+- 모든 HTML 페이지의 `<head>`에 파비콘(`favicon.svg`, `favicon-32.png`, `favicon-16.png`, `apple-touch-icon.png`), Open Graph(`og:*`), Twitter Card(`twitter:*`) 메타 태그를 넣습니다. `tools/check_site.py`가 빠진 태그를 오류로 잡습니다.
+- 공유 대표 이미지는 `assets/og-image.png`(1200×630) 하나를 모든 페이지가 함께 쓰며, `og:image`에는 절대 주소 `https://brainy2357.github.io/assets/og-image.png`를 적습니다.
+- `og:url`은 그 페이지의 `canonical`과 같아야 합니다. 글 페이지는 `og:type`을 `article`로 하고 `article:published_time`·`article:modified_time`을 넣습니다.
+- 접근성 문의 창구는 이메일 `brainy2357@gmail.com`과 GitHub Issues 두 가지를 나란히 안내합니다. 이메일은 `<a href="mailto:brainy2357@gmail.com">brainy2357@gmail.com</a>`처럼 주소를 그대로 보여 주어 스크린리더에서 읽기·복사·메일 앱 실행이 모두 쉽게 합니다.
+- `brainy2357@gmail.com`은 운영자가 공개 문의 창구로 지정한 유일한 공개 이메일이며, `tools/check_site.py`의 개인정보 검사에서도 이 주소만 허용합니다. 그 밖의 개인 이메일은 계속 오류로 막습니다.
+
 ## 새 글 추가 절차
 
 1. **최근 글 복사**
@@ -51,6 +65,7 @@ python3 -m http.server 8000 --directory brainy-blog
    - `<title>글 제목 - 세 번째 렌즈</title>`
    - `<meta name="description" content="...">` (한두 문장 요약)
    - `<link rel="canonical" href="https://brainy2357.github.io/posts/파일이름.html">`
+   - Open Graph 태그: `og:type`은 `article`, `og:url`은 `canonical`과 같은 새 글 주소, `og:title`·`twitter:title`은 `<title>`과, `og:description`·`twitter:description`은 `description`과 같게 고치고, `article:published_time`·`article:modified_time`을 새 일시로 바꿉니다. 파비콘·`og:image`·`twitter:card` 줄은 그대로 둡니다.
    - `<h1>`, 날짜 `<time datetime="YYYY-MM-DD">`, 카테고리 링크(`index.html#cat-lens` 등)
    - 본문의 `[플레이스홀더: ...]`, `[확인 필요: ...]`를 모두 실제 내용으로 바꾸고, 템플릿 안내 상자(`<p class="notice">`)가 있으면 지웁니다. 공개 페이지에 대괄호 자리표시가 남으면 `check_site.py`가 오류로 잡습니다.
    - 제목 계층은 `h1` 하나 → `h2` → `h3` 순서를 지키고, 단계를 건너뛰지 않습니다.
@@ -118,7 +133,7 @@ python3 -m http.server 8000 --directory brainy-blog
 - [ ] `accessibility-checklist.md`로 센스리더·NVDA·VoiceOver·TalkBack 실검증
 - [ ] 모든 링크 클릭 확인 (GitHub 프로필, Atom 피드, 사이트맵, 404 페이지)
 - [ ] **개인 이메일 비공개**: 커밋 작성자 이메일은 GitHub 비공개 주소(`293826273+brainy2357@users.noreply.github.com`)만 사용합니다. GitHub Settings → Emails → `Keep my email addresses private`가 켜져 있는지 확인합니다.
-- [ ] 저장소·글 어디에도 개인 이메일 주소, 전화번호, 집 주소, API 키, 개인 PC 경로(`C:\Users\...`)가 없는지 검색합니다.
+- [ ] 저장소·글 어디에도 개인 이메일 주소, 전화번호, 집 주소, API 키, 개인 PC 경로(`C:\Users\...`)가 없는지 검색합니다. (예외: 공개 접근성 문의 창구로 지정한 `brainy2357@gmail.com`만 허용)
 - [ ] 커밋 이력 점검: `git log --format="%ae %ce" | sort -u` 로 비공개 주소만 나오는지 확인합니다. 다른 주소가 보이면 push 전에 이력을 고치거나 운영자와 상의합니다.
 - [ ] 404 페이지, `robots.txt`, `sitemap.xml`, `feed.xml`의 주소가 `https://brainy2357.github.io/` 기준인지 확인
 - [ ] 공개 직후 https://brainy2357.github.io/ , `/posts/`, `/apps/`, `/about/`, 없는 주소(404) 를 차례로 확인
@@ -127,3 +142,4 @@ python3 -m http.server 8000 --directory brainy-blog
 
 - 2026-12-25: 최초 틀 생성 (HTML 6개, CSS, JS, Atom 피드, 사이트맵, robots.txt, 자동 점검 스크립트, 체크리스트)
 - 2026-12-26: 1편 「안경, 카메라, 그리고 AI — 나의 세 번째 렌즈」 정식 발행 (`posts/2026-12-25-third-lens-ep01.html`), 공지모아 1.3.0 정식 출시 반영, 공개 페이지 자리표시 검사 추가
+- 2026-12-26: 파비콘(`favicon.svg`·PNG·`favicon.ico`·`apple-touch-icon.png`)과 공유 미리보기 이미지(`assets/og-image.png`), Open Graph·Twitter Card 메타 태그를 전 페이지에 추가. 공개 접근성 문의 창구 `brainy2357@gmail.com`을 바닥글·소개·앱·글 하단에 추가하고 `check_site.py` 검사를 보강
