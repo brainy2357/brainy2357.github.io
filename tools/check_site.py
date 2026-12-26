@@ -5,19 +5,20 @@
 표준 라이브러리만 사용합니다. 실행:  python3 tools/check_site.py
 검사 항목:
   · HTML: lang="ko", title·description·viewport, h1 정확히 1개, 헤딩 계층 건너뛰기 없음,
-    본문 바로가기 링크, 랜드마크(main·nav·article), aria-current="page",
+    본문·메뉴 건너뛰기 링크 두 개, 랜드마크(main·nav·article), aria-current="page",
     aria-live 안내 영역, 버튼 type, 이미지 alt, 중복 id, tabindex 남용,
     내부 상대 링크·앵커 실존, 링크 이름(금지 문구), CSS·JS·피드 연결,
     파비콘·apple-touch-icon 링크와 파일, Open Graph·Twitter Card 메타 태그,
     접근성 문의 이메일 창구(mailto:brainy2357@gmail.com)
   · CSS: :focus-visible 3px 외곽선, prefers-color-scheme, prefers-reduced-motion,
     70ch 폭, line-height 1.75, 글자 크기 3단계, 색상 대비(WCAG AAA 7:1 지향),
-    가로 탭·사이드바 2단 레이아웃·게시판 표 규칙
-  · 레이아웃: 모든 페이지에 <aside aria-label>, <nav aria-label="주요 메뉴"> 탭 5개 순서
-    (홈·전체 글·앱과 도구·소개·교육자료 — 교육자료가 마지막), <nav aria-label="카테고리 메뉴"> 링크와
-    순서(교육자료가 마지막), <nav aria-label="최근 글 빠른 이동">, 홈 본문의 교육자료 섹션이 마지막 섹션
+    단일 컬럼(.container.single)·한 줄 번호 메뉴·게시판 표 규칙. 사이드바·2단 그리드·카드 그림자 금지
+  · 레이아웃: 모든 페이지가 단일 컬럼(<aside> 사이드바 없음), <nav id="site-menu" aria-label="주요 메뉴">
+    번호 메뉴 5개 순서(1. 홈 | 2. 전체 글 | 3. 앱과 도구 | 4. 소개 | 5. 교육자료 — 교육자료가 마지막),
+    글 목록(posts/index.html)의 <nav aria-label="카테고리 메뉴"> 순서,
+    홈·글 목록 게시판 표의 열(번호·분류·제목·날짜), 홈 본문의 교육자료 섹션이 마지막 섹션
   · 교육자료: edu/materials.json ↔ edu/index.html 목록 표 일치, 분류 거르기 버튼·검색 입력·건수 안내,
-    edu.js, feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
+    번호·분류·제목·날짜 표 열, edu.js, feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
   · 파일: .nojekyll, 필수 파일, 파비콘·OG 이미지, feed.xml(Atom), sitemap.xml, robots.txt
   · 개인정보: 개인 이메일(@gmail.com, @naver.com)·휴대폰 번호 패턴이 없는지
     (단, 운영자가 공개 문의 창구로 지정한 brainy2357@gmail.com만 허용)
@@ -43,17 +44,19 @@ ALLOWED_PUBLIC_EMAILS = {PUBLIC_CONTACT_EMAIL}
 # 정식 글로 곧바로 이동하는 안내 페이지 (og:title·og:url을 목적지 글 기준으로 둔다)
 REDIRECT_PAGES = {"posts/2026-12-25-third-lens-template.html"}
 MAIN_NAV_PAGES = {"index.html", "posts/index.html", "edu/index.html", "apps/index.html", "about/index.html"}
-# 가로 메인 내비게이션 탭이 가리켜야 하는 페이지 (순서는 화면에 보이는 순서 — 교육자료가 마지막)
+# 한 줄 번호 메뉴가 가리켜야 하는 페이지 (순서는 화면에 보이는 순서 — 교육자료가 마지막)
 MAIN_NAV_TARGETS = ["index.html", "posts/index.html", "apps/index.html", "about/index.html", "edu/index.html"]
-# 사이드바 카테고리 메뉴가 반드시 가리켜야 하는 곳 (순서는 화면에 보이는 순서 — 교육자료가 마지막)
-SIDEBAR_TARGETS = [
-    "posts/index.html",
+# 메뉴에 표시되는 번호와 이름 (교육자료가 5번, 마지막)
+MAIN_NAV_LABELS = [("1.", "홈"), ("2.", "전체 글"), ("3.", "앱과 도구"), ("4.", "소개"), ("5.", "교육자료")]
+# 글 목록 페이지의 카테고리 메뉴(posts/index.html 안 앵커, 화면에 보이는 순서)
+CATEGORY_MENU_TARGETS = [
     "posts/index.html#cat-lens",
     "posts/index.html#cat-nagami",
     "posts/index.html#cat-again",
-    "apps/index.html",
-    "edu/index.html",
 ]
+# 게시판 표의 열 이름 (번호 | 분류 | 제목 | 날짜)
+BOARD_COLUMNS = ["번호", "분류", "제목", "날짜"]
+BOARD_TABLE_PAGES = ["index.html", "posts/index.html"]
 # 홈(index.html) 본문 <main> 안 주요 섹션의 마지막 aria-labelledby 값 (교육자료 섹션이 마지막)
 HOME_LAST_SECTION_LABEL = "edu-heading"
 EDU_CATEGORIES = ["AI 활용", "접근성·보조기기", "개발·도구", "기타"]
@@ -109,9 +112,11 @@ class PageParser(HTMLParser):
         self.link_stack = []
         self.ids = []
         self.nav_labels = []
-        self.navs = []            # dict(label, hrefs)
+        self.navs = []            # dict(label, hrefs, id)
         self.open_navs = []
         self.aside_labels = []
+        self.has_menu_skip_link = False
+        self.aside_count = 0
         self.articles = 0
         self.main_attrs = None
         self.live_polite = 0
@@ -155,13 +160,16 @@ class PageParser(HTMLParser):
             cls = (a.get("class") or "").split()
             if "skip-link" in cls and a.get("href") == "#main-content":
                 self.has_skip_link = True
+            if "skip-link" in cls and a.get("href") == "#site-menu":
+                self.has_menu_skip_link = True
         elif tag == "nav":
             self.nav_labels.append(a.get("aria-label") or "")
-            entry = {"label": a.get("aria-label") or "", "hrefs": []}
+            entry = {"label": a.get("aria-label") or "", "hrefs": [], "id": a.get("id") or ""}
             self.navs.append(entry)
             self.open_navs.append(entry)
         elif tag == "aside":
             self.aside_labels.append(a.get("aria-label") or "")
+            self.aside_count += 1
         elif tag == "article":
             self.articles += 1
         elif tag == "main":
@@ -416,11 +424,13 @@ def main():
                 if cur > prev + 1:
                     err(tag + "헤딩 계층 건너뜀: h%d -> h%d" % (prev, cur))
 
-        # 4) 본문 바로가기
+        # 4) 건너뛰기 링크 두 개 (본문·메뉴)
         if not p.has_skip_link:
-            err(tag + '본문 바로가기 링크(class="skip-link" href="#main-content") 없음')
+            err(tag + '본문으로 바로 가기 링크(class="skip-link" href="#main-content") 없음')
+        if not p.has_menu_skip_link:
+            err(tag + '메뉴로 바로 가기 링크(class="skip-link" href="#site-menu") 없음')
 
-        # 5) 랜드마크
+        # 5) 랜드마크·단일 컬럼 레이아웃
         if not p.main_attrs:
             err(tag + "<main> 없음")
         else:
@@ -428,32 +438,53 @@ def main():
                 err(tag + 'main id가 "main-content"가 아님')
             if p.main_attrs.get("tabindex") != "-1":
                 err(tag + 'main에 tabindex="-1" 없음')
+        if 'class="container single"' not in p.raw_text:
+            err(tag + '단일 컬럼 컨테이너(<div class="container single">) 없음')
+        if p.aside_count > 0 or '<aside' in p.raw_text:
+            err(tag + "사이드바(<aside>)가 남아 있음 — 단일 컬럼 레이아웃이어야 함")
         if "주요 메뉴" not in p.nav_labels:
             err(tag + '<nav aria-label="주요 메뉴"> 없음')
         if p.articles < 1:
             err(tag + "<article> 없음")
-        if not any(label.strip() for label in p.aside_labels):
-            err(tag + '<aside aria-label="..."> 사이드바 없음')
         main_nav = next((n for n in p.navs if n["label"] == "주요 메뉴"), None)
         if main_nav is not None:
+            if main_nav.get("id") != "site-menu":
+                err(tag + '<nav aria-label="주요 메뉴">에 id="site-menu" 없음 (메뉴로 바로 가기 대상)')
             resolved_main = [rel_to_root(resolve_internal(rel, h)[0]) for h in main_nav["hrefs"]]
             if resolved_main != MAIN_NAV_TARGETS:
-                err(tag + "가로 메인 탭 구성이 다름: %r (기대: %r)" % (resolved_main, MAIN_NAV_TARGETS))
-        side_nav = next((n for n in p.navs if n["label"] == "카테고리 메뉴"), None)
-        if side_nav is None:
-            err(tag + '<nav aria-label="카테고리 메뉴"> 없음')
-        else:
-            resolved_side = []
-            for h in side_nav["hrefs"]:
-                target, frag = resolve_internal(rel, h)
-                resolved_side.append(rel_to_root(target) + (("#" + frag) if frag else ""))
-            for want in SIDEBAR_TARGETS:
-                if want not in resolved_side:
-                    err(tag + "카테고리 메뉴에 빠진 링크: " + want)
-            if resolved_side != SIDEBAR_TARGETS:
-                err(tag + "카테고리 메뉴 순서·구성이 다름: %r (기대: %r)" % (resolved_side, SIDEBAR_TARGETS))
-        if not any(n["label"] == "최근 글 빠른 이동" for n in p.navs):
-            err(tag + '<nav aria-label="최근 글 빠른 이동"> 없음')
+                err(tag + "메인 메뉴 구성이 다름: %r (기대: %r)" % (resolved_main, MAIN_NAV_TARGETS))
+            nav_match = re.search(r'<nav\b[^>]*aria-label="주요 메뉴"[^>]*>(.*?)</nav>', p.raw_text, re.S)
+            nav_html = nav_match.group(1) if nav_match else ""
+            for num, label in MAIN_NAV_LABELS:
+                needle = '<span class="nav-num" aria-hidden="true">%s</span> %s</a>' % (num, label)
+                if needle not in nav_html:
+                    err(tag + "번호 메뉴 표시가 다름: %s %s" % (num, label))
+        if "/" in rel and rel != "posts/index.html":
+            # 하위 페이지에는 카테고리 메뉴(글 목록 전용)가 없어야 한다
+            if any(n["label"] == "카테고리 메뉴" for n in p.navs):
+                err(tag + '하위 페이지에 카테고리 메뉴가 남아 있음 (글 목록 페이지 전용)')
+        if rel == "posts/index.html":
+            cat_nav = next((n for n in p.navs if n["label"] == "카테고리 메뉴"), None)
+            if cat_nav is None:
+                err(tag + '<nav aria-label="카테고리 메뉴"> 없음 (글 목록 페이지)')
+            else:
+                resolved_cat = []
+                for h in cat_nav["hrefs"]:
+                    target, frag = resolve_internal(rel, h)
+                    resolved_cat.append(rel_to_root(target) + (("#" + frag) if frag else ""))
+                if resolved_cat != CATEGORY_MENU_TARGETS:
+                    err(tag + "카테고리 메뉴 순서·구성이 다름: %r (기대: %r)" % (resolved_cat, CATEGORY_MENU_TARGETS))
+        if rel in BOARD_TABLE_PAGES:
+            main_match = re.search(r"<main\b.*?</main>", p.raw_text, re.S)
+            main_html = main_match.group(0) if main_match else ""
+            table_count = main_html.count("<table")
+            if table_count < 1:
+                err(tag + "본문 <main> 안에 게시판 표(<table>) 없음")
+            for col in BOARD_COLUMNS:
+                header_count = main_html.count('<th scope="col">%s</th>' % col)
+                if header_count != table_count:
+                    err(tag + "게시판 표 열 머리글이 다름: %s (%d개 표 / %d개 머리글) — 번호·분류·제목·날짜" % (
+                        col, table_count, header_count))
         if rel == "index.html":
             main_match = re.search(r"<main\b.*?</main>", p.raw_text, re.S)
             section_labels = re.findall(r'<section\b[^>]*aria-labelledby="([^"]+)"', main_match.group(0)) if main_match else []
@@ -577,21 +608,36 @@ def main():
             "line-height: 1.75",
             "--measure: 70ch",
             ".skip-link",
+            ".skip-links:focus-within",
             'html[data-text-size="large"]',
             'html[data-text-size="xlarge"]',
             '.tool-button[aria-pressed="true"]',
             ".filter-button[aria-pressed=\"true\"]",
             "@media (forced-colors: active)",
-            ".page-layout",
-            "grid-template-areas",
-            "@media (max-width: 60rem)",
+            ".container.single",
+            ".board-table",
+            ".story-list",
+            '@media (max-width: 40rem)',
             '.nav-list a[aria-current="page"]',
+            ".nav-num",
             ".edu-table",
             "--green: #03a94d",
             "--green-deep: #028a3d",
         ]:
             if needle not in css:
                 err("style.css에 필요한 규칙 없음: " + needle)
+        for banned in [
+            ".page-layout",
+            ".sidebar",
+            "grid-template-areas",
+            "grid-template-columns: 17rem",
+            ".post-card",
+            ".category-card",
+            "box-shadow",
+            "border-radius: 999px",
+        ]:
+            if banned in css:
+                err("style.css에 걷어낸 2단·사이드바·카드 장식 규칙이 남아 있음: " + banned)
 
         light_vars = css_block_vars(css, r"(?m)^:root\s*\{")
         dark_vars = css_block_vars(css, r':root:not\(\[data-theme="light"\]\)\s*\{')
@@ -710,7 +756,7 @@ def main():
         for code in EDU_FILTER_CODES:
             if ('data-filter="%s"' % code) not in edu_text:
                 err("edu/index.html에 분류 거르기 버튼 없음: " + code)
-        for needle in ['id="edu-search"', '<label for="edu-search"', 'id="edu-count"', 'scope="col">분류<', 'scope="col">제목<', 'scope="col">등록일<', 'scope="col">형식<', "EDU_LIST_START", "EDU_LIST_END"]:
+        for needle in ['id="edu-search"', '<label for="edu-search"', 'id="edu-count"', 'scope="col">번호<', 'scope="col">분류<', 'scope="col">제목<', 'scope="col">날짜<', 'class="board-table edu-table"', 'EDU_LIST_START', 'EDU_LIST_END']:
             if needle not in edu_text:
                 err("edu/index.html에 필요한 요소 없음: " + needle)
         row_count = len(re.findall(r'<tr data-category="', edu_text))

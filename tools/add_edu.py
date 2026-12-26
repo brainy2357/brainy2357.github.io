@@ -100,26 +100,35 @@ def link_for(material, link_prefix):
     return link_prefix + href
 
 
-def row_html(material):
+def summary_line(material):
+    """제목 아래 한 줄 설명: '문서 형식 · 한 줄 설명'"""
+    fmt = (material.get("format") or "").strip()
+    summary = (material.get("summary") or "").strip()
+    if fmt and summary:
+        return fmt + " · " + summary
+    return fmt or summary
+
+
+def row_html(material, number):
+    """게시판 표 한 행: 번호 | 분류 | 제목(+형식·설명) | 날짜"""
     category = material["category"]
     code = CATEGORY_CODES[category]
     title = html.escape(material["title"], quote=True)
-    summary = html.escape(material.get("summary", ""), quote=True)
+    sub = html.escape(summary_line(material), quote=True)
     href = html.escape(material["href"], quote=True)
     date = html.escape(material["date"], quote=True)
-    fmt = html.escape(material.get("format", ""), quote=True)
     keywords = html.escape(
         ("%s %s %s" % (material.get("keywords", ""), category, material.get("format", ""))).lower(),
         quote=True,
     )
     return (
         '<tr data-category="%s" data-keywords="%s">\n'
-        '  <td><span class="badge">%s</span></td>\n'
+        '  <td class="col-num">%d</td>\n'
+        '  <td class="col-cat"><span class="badge">%s</span></td>\n'
         '  <td class="col-title"><a href="%s">%s</a><span class="row-summary">%s</span></td>\n'
         '  <td class="col-date"><time datetime="%s">%s</time></td>\n'
-        '  <td class="col-format">%s</td>\n'
         "</tr>"
-    ) % (code, keywords, html.escape(category, quote=True), href, title, summary, date, date, fmt)
+    ) % (code, keywords, number, html.escape(category, quote=True), href, title, sub, date, date)
 
 
 def empty_row_html():
@@ -131,29 +140,57 @@ def empty_row_html():
 
 
 def render_rows(materials):
-    rows = [row_html(m) for m in materials]
+    total = len(materials)
+    rows = [row_html(m, total - i) for i, m in enumerate(materials)]
     rows.append(empty_row_html())
     return "\n".join(rows)
 
 
 def render_latest(materials, link_prefix="edu/"):
+    """홈의 최신 교육자료 게시판 표 (최신 2건, 번호는 전체 기준)"""
     latest = materials[:2]
     if not latest:
         return '      <p>아직 등록된 교육자료가 없습니다.</p>'
-    lines = ['      <ul class="board-list">']
-    for m in latest:
+    total = len(materials)
+    lines = [
+        '      <div class="board-wrap">',
+        '        <table class="board-table">',
+        '          <caption>교육자료 최신 글 — 번호, 분류, 제목, 날짜 순</caption>',
+        '          <thead>',
+        '            <tr>',
+        '              <th scope="col">번호</th>',
+        '              <th scope="col">분류</th>',
+        '              <th scope="col">제목</th>',
+        '              <th scope="col">날짜</th>',
+        '            </tr>',
+        '          </thead>',
+        '          <tbody>',
+    ]
+    for i, m in enumerate(latest):
         date = html.escape(m["date"], quote=True)
-        lines.append("        <li>")
+        lines.append('            <tr>')
+        lines.append('              <td class="col-num">%d</td>' % (total - i))
         lines.append(
-            '          <a class="board-title" href="%s">%s</a>'
-            % (html.escape(link_for(m, link_prefix), quote=True), html.escape(m["title"], quote=True))
+            '              <td class="col-cat"><span class="badge">%s</span></td>'
+            % html.escape(m["category"], quote=True)
         )
         lines.append(
-            '          <span class="board-meta"><time datetime="%s">%s</time> · %s · %s</span>'
-            % (date, date, html.escape(m["category"], quote=True), html.escape(m.get("format", ""), quote=True))
+            '              <td class="col-title"><a href="%s">%s</a><span class="row-summary">%s</span></td>'
+            % (
+                html.escape(link_for(m, link_prefix), quote=True),
+                html.escape(m["title"], quote=True),
+                html.escape(summary_line(m), quote=True),
+            )
         )
-        lines.append("        </li>")
-    lines.append("      </ul>")
+        lines.append(
+            '              <td class="col-date"><time datetime="%s">%s</time></td>' % (date, date)
+        )
+        lines.append('            </tr>')
+    lines += [
+        '          </tbody>',
+        '        </table>',
+        '      </div>',
+    ]
     return "\n".join(lines)
 
 
