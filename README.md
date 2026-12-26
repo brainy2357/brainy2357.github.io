@@ -15,7 +15,7 @@
 ```
 brainy-blog/
 ├── .nojekyll                              GitHub Pages가 폴더·밑줄 파일을 그대로 제공
-├── index.html                             홈: 공지 배너, 최신 글, 전체 글 게시판, 교육자료 최신, 공개 앱·도구, 세 가지 이야기
+├── index.html                             홈: 공지 배너, 최신 글, 전체 글 게시판, 공개 앱·도구, 세 가지 이야기, 교육자료 최신
 ├── 404.html                               없는 주소 안내 페이지 (루트 절대 경로 사용)
 ├── favicon.ico                            브라우저 기본 파비콘 (16/32/48 멀티 사이즈)
 ├── posts/
@@ -57,11 +57,11 @@ brainy-blog/
 모든 페이지가 같은 뼈대를 씁니다. 페이지를 새로 만들 때는 기존 페이지에서 `<body>` 부분을 복사해 아래 순서를 그대로 지킵니다.
 
 1. 본문 바로가기 링크 → `aria-live` 안내 영역
-2. `<header class="site-header">`: 타이틀 배너(브랜드·한 줄 소개·화면 표시 설정 버튼) + 가로 탭 `<nav aria-label="주요 메뉴">` (`홈 | 전체 글 | 교육자료 | 앱과 도구 | 소개`, 현재 페이지에만 `aria-current="page"`)
-3. `<div class="container page-layout">` 안에 `<main id="main-content" tabindex="-1" class="page-main">`을 먼저, 그 다음 `<aside class="sidebar" aria-label="운영자 정보와 카테고리 메뉴">`(프로필 카드·`<nav aria-label="카테고리 메뉴">`·`<nav aria-label="최근 글 빠른 이동">`)을 둡니다. 화면에서는 CSS 그리드로 사이드바가 왼쪽에 오고, 좁은 화면(60rem 이하)에서는 본문 아래에 1단으로 내려갑니다.
+2. `<header class="site-header">`: 타이틀 배너(브랜드·한 줄 소개·화면 표시 설정 버튼) + 가로 탭 `<nav aria-label="주요 메뉴">` (`홈 | 전체 글 | 앱과 도구 | 소개 | 교육자료`, 현재 페이지에만 `aria-current="page"`)
+3. `<div class="container page-layout">` 안에 `<main id="main-content" tabindex="-1" class="page-main">`을 먼저, 그 다음 `<aside class="sidebar" aria-label="운영자 정보와 카테고리 메뉴">`(프로필 카드·`<nav aria-label="카테고리 메뉴">`·`<nav aria-label="최근 글 빠른 이동">`)을 둡니다. 사이드바 카테고리 메뉴 순서는 `전체 글 · 세 번째 렌즈 · AI와 도구 · 민이랑 나감이 · 다시 세상과 마주 서다 · 앱과 도구 · 교육자료`이고, 홈 본문의 `교육자료` 최신 섹션이 마지막 섹션입니다. 화면에서는 CSS 그리드로 사이드바가 왼쪽에 오고, 좁은 화면(60rem 이하)에서는 본문 아래에 1단으로 내려갑니다.
 4. `<footer class="site-footer">`: 공개 문의(`mailto:brainy2357@gmail.com`)와 GitHub Issues 링크
 
-색은 흰 바탕에 포인트 그린(#03A94D)·딥 그린(#028A3D)을 강조선에만 쓰고, 글자와 링크는 WCAG AAA(7:1 이상) 대비인 `#015a2c` 계열입니다(다크 모드는 민트 `#9fe6b8`). `tools/check_site.py`가 사이드바·탭 구성·교육자료 목록까지 검사합니다.
+색은 흰 바탕에 포인트 그린(#03A94D)·딥 그린(#028A3D)을 강조선에만 쓰고, 글자와 링크는 WCAG AAA(7:1 이상) 대비인 `#015a2c` 계열입니다(다크 모드는 민트 `#9fe6b8`). `tools/check_site.py`가 사이드바·탭 구성(둘 다 교육자료가 마지막)·홈 본문 섹션 순서·교육자료 목록까지 검사합니다.
 
 ## 로컬에서 미리 보기
 
@@ -206,3 +206,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-26: 2편 「시각장애인이 AI로 직접 만든 PC 정리 도구, Brainy Cleaner 공개」 정식 발행 (`posts/2026-12-26-brainy-cleaner-release.html`), 홈·글 목록·`feed.xml`·`sitemap.xml` 반영, Brainy Cleaner 소개 페이지에 2편 글 링크 추가
 - 2026-12-26: 네이버 블로그·카페형 디자인 개편 — 흰 바탕+포인트 그린 머리글 배너, 가로 탭 메뉴(홈·전체 글·교육자료·앱과 도구·소개), 좌측 사이드바(프로필·카테고리·최근 글)+우측 본문 2단 레이아웃, 좁은 화면 1단 전환. 글 상세 이전/다음 글 링크 정리, 글 목록 제목을 '전체 글'로 변경
 - 2026-12-26: 교육자료 섹션(`/edu/`) 추가 — 분류 거르기·검색어 입력·결과 건수 안내·게시판형 목록 표(`edu/index.html`), 1호 안내서(`edu/2026-12-26-brainy-cleaner-guide.html`), 올리는 방법(`edu/how-to-upload.html`), 템플릿(`edu/_template.html`), 자료 데이터(`edu/materials.json`), 등록 스크립트(`tools/add_edu.py`), `assets/edu.js`. `feed.xml`·`sitemap.xml`·`check_site.py`에 `/edu/` 검사 반영
+- 2026-12-26: 교육자료 게시판 순서를 마지막으로 이동 — 가로 탭(`홈 | 전체 글 | 앱과 도구 | 소개 | 교육자료`), 사이드바 카테고리 목록, 홈 본문의 교육자료 최신 섹션. `check_site.py`가 탭·사이드바 순서와 홈 마지막 섹션을 검사하도록 보강

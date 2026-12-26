@@ -13,8 +13,9 @@
   · CSS: :focus-visible 3px 외곽선, prefers-color-scheme, prefers-reduced-motion,
     70ch 폭, line-height 1.75, 글자 크기 3단계, 색상 대비(WCAG AAA 7:1 지향),
     가로 탭·사이드바 2단 레이아웃·게시판 표 규칙
-  · 레이아웃: 모든 페이지에 <aside aria-label>, <nav aria-label="주요 메뉴"> 탭 5개 순서,
-    <nav aria-label="카테고리 메뉴"> 링크, <nav aria-label="최근 글 빠른 이동">
+  · 레이아웃: 모든 페이지에 <aside aria-label>, <nav aria-label="주요 메뉴"> 탭 5개 순서
+    (홈·전체 글·앱과 도구·소개·교육자료 — 교육자료가 마지막), <nav aria-label="카테고리 메뉴"> 링크와
+    순서(교육자료가 마지막), <nav aria-label="최근 글 빠른 이동">, 홈 본문의 교육자료 섹션이 마지막 섹션
   · 교육자료: edu/materials.json ↔ edu/index.html 목록 표 일치, 분류 거르기 버튼·검색 입력·건수 안내,
     edu.js, feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
   · 파일: .nojekyll, 필수 파일, 파비콘·OG 이미지, feed.xml(Atom), sitemap.xml, robots.txt
@@ -42,17 +43,19 @@ ALLOWED_PUBLIC_EMAILS = {PUBLIC_CONTACT_EMAIL}
 # 정식 글로 곧바로 이동하는 안내 페이지 (og:title·og:url을 목적지 글 기준으로 둔다)
 REDIRECT_PAGES = {"posts/2026-12-25-third-lens-template.html"}
 MAIN_NAV_PAGES = {"index.html", "posts/index.html", "edu/index.html", "apps/index.html", "about/index.html"}
-# 가로 메인 내비게이션 탭이 가리켜야 하는 페이지 (순서는 화면에 보이는 순서)
-MAIN_NAV_TARGETS = ["index.html", "posts/index.html", "edu/index.html", "apps/index.html", "about/index.html"]
-# 사이드바 카테고리 메뉴가 반드시 가리켜야 하는 곳
+# 가로 메인 내비게이션 탭이 가리켜야 하는 페이지 (순서는 화면에 보이는 순서 — 교육자료가 마지막)
+MAIN_NAV_TARGETS = ["index.html", "posts/index.html", "apps/index.html", "about/index.html", "edu/index.html"]
+# 사이드바 카테고리 메뉴가 반드시 가리켜야 하는 곳 (순서는 화면에 보이는 순서 — 교육자료가 마지막)
 SIDEBAR_TARGETS = [
     "posts/index.html",
     "posts/index.html#cat-lens",
     "posts/index.html#cat-nagami",
     "posts/index.html#cat-again",
-    "edu/index.html",
     "apps/index.html",
+    "edu/index.html",
 ]
+# 홈(index.html) 본문 <main> 안 주요 섹션의 마지막 aria-labelledby 값 (교육자료 섹션이 마지막)
+HOME_LAST_SECTION_LABEL = "edu-heading"
 EDU_CATEGORIES = ["AI 활용", "접근성·보조기기", "개발·도구", "기타"]
 EDU_FILTER_CODES = ["all", "ai", "access", "dev", "etc"]
 BANNED_LINK_TEXTS = {"여기", "여기 클릭", "클릭", "더 보기", "더보기", "링크", "click here", "here"}
@@ -447,8 +450,18 @@ def main():
             for want in SIDEBAR_TARGETS:
                 if want not in resolved_side:
                     err(tag + "카테고리 메뉴에 빠진 링크: " + want)
+            if resolved_side != SIDEBAR_TARGETS:
+                err(tag + "카테고리 메뉴 순서·구성이 다름: %r (기대: %r)" % (resolved_side, SIDEBAR_TARGETS))
         if not any(n["label"] == "최근 글 빠른 이동" for n in p.navs):
             err(tag + '<nav aria-label="최근 글 빠른 이동"> 없음')
+        if rel == "index.html":
+            main_match = re.search(r"<main\b.*?</main>", p.raw_text, re.S)
+            section_labels = re.findall(r'<section\b[^>]*aria-labelledby="([^"]+)"', main_match.group(0)) if main_match else []
+            if not section_labels:
+                err(tag + "본문 <main> 안에 aria-labelledby가 있는 <section> 없음")
+            elif section_labels[-1] != HOME_LAST_SECTION_LABEL:
+                err(tag + "홈 본문의 마지막 섹션이 교육자료(%s)가 아님: 마지막=%r, 순서=%r" % (
+                    HOME_LAST_SECTION_LABEL, section_labels[-1], section_labels))
 
         # 6) aria-current="page"
         current_links = [l for l in p.links if "aria-current" in l["attrs"]]
