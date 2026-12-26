@@ -23,6 +23,7 @@ brainy-blog/
 │   ├── 2026-12-25-third-lens-ep01.html    1편 정식 글 (새 글은 이 파일을 복사해 작성)
 │   └── 2026-12-25-third-lens-template.html  예전 템플릿 주소 → 1편 정식 주소로 이동하는 안내 페이지
 ├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아)
+├── apps/brainy-cleaner/index.html          Brainy Cleaner 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
 ├── about/index.html                       소개: 최상민, 나감이, 접근성 선언, 이메일·GitHub 문의 창구
 ├── assets/
 │   ├── style.css                          CSS 변수 기반 라이트/고대비 다크, 글자 크기, 스킵 링크, 초점
@@ -143,3 +144,4 @@ python3 -m http.server 8000 --directory brainy-blog
 - 2026-12-25: 최초 틀 생성 (HTML 6개, CSS, JS, Atom 피드, 사이트맵, robots.txt, 자동 점검 스크립트, 체크리스트)
 - 2026-12-26: 1편 「안경, 카메라, 그리고 AI — 나의 세 번째 렌즈」 정식 발행 (`posts/2026-12-25-third-lens-ep01.html`), 공지모아 1.3.0 정식 출시 반영, 공개 페이지 자리표시 검사 추가
 - 2026-12-26: 파비콘(`favicon.svg`·PNG·`favicon.ico`·`apple-touch-icon.png`)과 공유 미리보기 이미지(`assets/og-image.png`), Open Graph·Twitter Card 메타 태그를 전 페이지에 추가. 공개 접근성 문의 창구 `brainy2357@gmail.com`을 바닥글·소개·앱·글 하단에 추가하고 `check_site.py` 검사를 보강
+- 2026-12-26: Brainy Cleaner 0.1.2 소개 페이지(`apps/brainy-cleaner/index.html`) 추가, 앱과 도구·홈의 공개 상태 반영

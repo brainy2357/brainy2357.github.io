@@ -436,6 +436,22 @@ blockquote.motto p {
   font-weight: 600;
 }
 
+/* ---------- 내려받기 링크 ---------- */
+.download-link {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.1rem;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  font-weight: 800;
+}
+
+.download-link:hover {
+  color: var(--accent-text);
+}
+
 /* ---------- 상태 표시 ---------- */
 .status {
   margin: 0 0 0.75rem;
