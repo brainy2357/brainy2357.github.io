@@ -139,4 +139,44 @@
       });
     });
   }
+
+  /* ---------- 작은 화면 게시판 표: 카드로 읽히게 표 역할을 걷는다 ----------
+     마크업은 표 그대로 두고, PC 폭에서는 표 탐색(열 머리글·셀 이동)을 유지한다.
+     좁은 화면(40rem 이하)에서는 CSS가 행을 카드로 쌓으므로 표 역할과
+     열 머리글(thead)을 낭독에서도 숨겨, VoiceOver·TalkBack이
+     분류·날짜 → 제목 링크 → 한 줄 설명 순서로 적게 스와이프하게 한다. */
+  var narrowQuery =
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 40rem)")
+      : null;
+  var boardTables = Array.prototype.slice.call(
+    document.querySelectorAll("table.board-table")
+  );
+
+  function syncBoardTables() {
+    var mobile = !!(narrowQuery && narrowQuery.matches);
+    boardTables.forEach(function (table) {
+      var head = table.querySelector("thead");
+      if (mobile) {
+        table.setAttribute("role", "presentation");
+        if (head) {
+          head.setAttribute("aria-hidden", "true");
+        }
+      } else {
+        table.removeAttribute("role");
+        if (head) {
+          head.removeAttribute("aria-hidden");
+        }
+      }
+    });
+  }
+
+  if (boardTables.length > 0 && narrowQuery) {
+    syncBoardTables();
+    if (typeof narrowQuery.addEventListener === "function") {
+      narrowQuery.addEventListener("change", syncBoardTables);
+    } else if (typeof narrowQuery.addListener === "function") {
+      narrowQuery.addListener(syncBoardTables);
+    }
+  }
 })();

@@ -58,15 +58,18 @@
       <p class="site-brand"><a href="../index.html">세 번째 렌즈</a></p>
       <p class="site-tagline">AI와 나감이와 다시 걷는 기록</p>
     </div>
-    <div class="display-tools js-tools" role="group" aria-label="화면 표시 설정">
-      <button type="button" id="theme-toggle" class="tool-button" aria-pressed="false">고대비 다크 모드</button>
-      <div class="text-size-group" role="group" aria-label="글자 크기">
-        <span class="tools-caption" aria-hidden="true">글자 크기</span>
-        <button type="button" class="tool-button" data-text-size="normal" aria-pressed="true">기본</button>
-        <button type="button" class="tool-button" data-text-size="large" aria-pressed="false">크게</button>
-        <button type="button" class="tool-button" data-text-size="xlarge" aria-pressed="false">아주 크게</button>
+    <details class="display-settings">
+      <summary class="tool-button">화면 설정</summary>
+      <div class="display-tools" role="group" aria-label="화면 표시 설정">
+        <button type="button" id="theme-toggle" class="tool-button" aria-pressed="false">고대비 다크 모드</button>
+        <div class="text-size-group" role="group" aria-label="글자 크기">
+          <span class="tools-caption" aria-hidden="true">글자 크기</span>
+          <button type="button" class="tool-button" data-text-size="normal" aria-pressed="true">기본</button>
+          <button type="button" class="tool-button" data-text-size="large" aria-pressed="false">크게</button>
+          <button type="button" class="tool-button" data-text-size="xlarge" aria-pressed="false">아주 크게</button>
+        </div>
       </div>
-    </div>
+    </details>
   </div>
   <nav class="main-nav" id="site-menu" aria-label="주요 메뉴">
     <div class="container">
@@ -127,17 +130,15 @@
 <!-- EDU_LIST_START -->
 <tr data-category="access" data-keywords="brainy cleaner, 단축키, 센스리더, nvda, 키보드, 화면낭독기, pc 정리 접근성·보조기기 html 문서">
   <td class="col-num">1</td>
-  <td class="col-cat"><span class="badge">접근성·보조기기</span></td>
+  <td class="col-cat"><span class="badge">접근성·보조기기</span><span class="cat-date-mobile">, 2026년 12월 26일</span></td>
   <td class="col-title"><a href="2026-12-26-brainy-cleaner-guide.html">Brainy Cleaner 화면낭독기·키보드 사용 안내</a><span class="row-summary">HTML 문서 · PC 정리 도구 Brainy Cleaner를 키보드 단축키와 화면낭독기로 쓰는 방법을 순서대로 정리한 학습용 안내서입니다.</span></td>
   <td class="col-date"><time datetime="2026-12-26">2026-12-26</time></td>
-</tr>
-<tr id="edu-empty" hidden>
-  <td colspan="4">조건에 맞는 자료가 없습니다. 검색어를 지우거나 다른 분류를 골라 주세요.</td>
 </tr>
 <!-- EDU_LIST_END -->
           </tbody>
         </table>
       </div>
+      <p id="edu-empty" class="edu-empty" role="status" aria-live="polite" hidden>조건에 맞는 자료가 없습니다. 검색어를 지우거나 다른 분류를 골라 주세요.</p>
       <noscript>
         <p>분류 거르기와 검색은 JavaScript를 켜면 쓸 수 있습니다. 지금은 모든 자료가 그대로 보입니다.</p>
       </noscript>

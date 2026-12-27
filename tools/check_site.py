@@ -16,9 +16,11 @@
   · 레이아웃: 모든 페이지가 단일 컬럼(<aside> 사이드바 없음), <nav id="site-menu" aria-label="주요 메뉴">
     번호 메뉴 5개 순서(1. 홈 | 2. 전체 글 | 3. 앱과 도구 | 4. 소개 | 5. 교육자료 — 교육자료가 마지막),
     글 목록(posts/index.html)의 <nav aria-label="카테고리 메뉴"> 순서,
-    홈·글 목록 게시판 표의 열(번호·분류·제목·날짜), 홈 본문의 교육자료 섹션이 마지막 섹션
+    홈·글 목록 게시판 표의 열(번호·분류·제목·날짜), 홈 본문의 교육자료 섹션이 마지막 섹션,
+    머리글의 화면 설정 접이식 묶음(<details class="display-settings">, 기본 접힘), 작은 화면 카드용 분류·날짜
   · 교육자료: edu/materials.json ↔ edu/index.html 목록 표 일치, 분류 거르기 버튼·검색 입력·건수 안내,
-    번호·분류·제목·날짜 표 열, edu.js, feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
+    빈 결과 안내(#edu-empty)가 표 밖에 있는지, 번호·분류·제목·날짜 표 열, edu.js,
+    feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
   · 파일: .nojekyll, 필수 파일, 파비콘·OG 이미지, feed.xml(Atom), sitemap.xml, robots.txt
   · 개인정보: 개인 이메일(@gmail.com, @naver.com)·휴대폰 번호 패턴이 없는지
     (단, 운영자가 공개 문의 창구로 지정한 brainy2357@gmail.com만 허용)
@@ -430,6 +432,16 @@ def main():
         if not p.has_menu_skip_link:
             err(tag + '메뉴로 바로 가기 링크(class="skip-link" href="#site-menu") 없음')
 
+        # 4.5) 머리글의 화면 설정 접이식 묶음 (기본 접힘)
+        if '<details class="display-settings">' not in p.raw_text:
+            err(tag + '화면 설정 접이식 묶음(<details class="display-settings">) 없음')
+        if '<summary class="tool-button">화면 설정</summary>' not in p.raw_text:
+            err(tag + '<summary class="tool-button">화면 설정</summary> 없음')
+        if '<details class="display-settings" open' in p.raw_text:
+            err(tag + '화면 설정 details가 기본으로 펼쳐져 있음(open 속성은 두지 않음)')
+        if '<div class="display-tools js-tools"' in p.raw_text:
+            err(tag + '화면 표시 설정 버튼이 접이식 묶음 밖(display-tools js-tools)에 따로 있음')
+
         # 5) 랜드마크·단일 컬럼 레이아웃
         if not p.main_attrs:
             err(tag + "<main> 없음")
@@ -485,6 +497,11 @@ def main():
                 if header_count != table_count:
                     err(tag + "게시판 표 열 머리글이 다름: %s (%d개 표 / %d개 머리글) — 번호·분류·제목·날짜" % (
                         col, table_count, header_count))
+            cat_count = main_html.count('<td class="col-cat">')
+            mobile_date_count = main_html.count('class="cat-date-mobile"')
+            if cat_count != mobile_date_count:
+                err(tag + "게시판 행의 분류 칸에 작은 화면용 날짜(span.cat-date-mobile)가 빠짐: 분류 칸 %d개 / 날짜 %d개" % (
+                    cat_count, mobile_date_count))
         if rel == "index.html":
             main_match = re.search(r"<main\b.*?</main>", p.raw_text, re.S)
             section_labels = re.findall(r'<section\b[^>]*aria-labelledby="([^"]+)"', main_match.group(0)) if main_match else []
@@ -621,6 +638,9 @@ def main():
             '.nav-list a[aria-current="page"]',
             ".nav-num",
             ".edu-table",
+            ".display-settings",
+            ".cat-date-mobile",
+            ".edu-empty",
             "--green: #03a94d",
             "--green-deep: #028a3d",
         ]:
@@ -686,7 +706,7 @@ def main():
     if os.path.isfile(js_path):
         with open(js_path, "r", encoding="utf-8") as fh:
             js = fh.read()
-        for needle in ["third-lens-theme", "third-lens-text-size", 'setAttribute("aria-pressed"', "prefers-color-scheme: dark", "a11y-status"]:
+        for needle in ["third-lens-theme", "third-lens-text-size", 'setAttribute("aria-pressed"', "prefers-color-scheme: dark", "a11y-status", "table.board-table", '"presentation"', "max-width: 40rem"]:
             if needle not in js:
                 err("a11y.js에 필요한 코드 없음: " + needle)
         if "eval(" in js:
@@ -699,7 +719,7 @@ def main():
     if os.path.isfile(edu_js_path):
         with open(edu_js_path, "r", encoding="utf-8") as fh:
             edu_js = fh.read()
-        for needle in ["data-filter", "aria-pressed", 'setAttribute("hidden"', "edu-count", "edu-search"]:
+        for needle in ["data-filter", "aria-pressed", 'setAttribute("hidden"', "edu-count", "edu-search", "edu-empty"]:
             if needle not in edu_js:
                 err("edu.js에 필요한 코드 없음: " + needle)
         if "eval(" in edu_js:
@@ -759,6 +779,18 @@ def main():
         for needle in ['id="edu-search"', '<label for="edu-search"', 'id="edu-count"', 'scope="col">번호<', 'scope="col">분류<', 'scope="col">제목<', 'scope="col">날짜<', 'class="board-table edu-table"', 'EDU_LIST_START', 'EDU_LIST_END']:
             if needle not in edu_text:
                 err("edu/index.html에 필요한 요소 없음: " + needle)
+        if '<p id="edu-empty" class="edu-empty" role="status" aria-live="polite" hidden>' not in edu_text:
+            err("edu/index.html에 표 밖 빈 결과 안내(<p id=\"edu-empty\" role=\"status\" hidden>) 없음")
+        edu_table_match = re.search(r'<table\b[^>]*edu-table.*?</table>', edu_text, re.S)
+        if edu_table_match and 'edu-empty' in edu_table_match.group(0):
+            err("edu/index.html 빈 결과 안내(edu-empty)가 표 안에 남아 있음 — 표 밖으로 빼야 함")
+        if '<tr id="edu-empty"' in edu_text:
+            err("edu/index.html에 빈 결과 안내 행(<tr id=\"edu-empty\">)이 남아 있음")
+        edu_cat_count = edu_text.count('<td class="col-cat">')
+        edu_mobile_date_count = edu_text.count('class="cat-date-mobile"')
+        if edu_cat_count != edu_mobile_date_count:
+            err("edu/index.html 목록 행의 분류 칸에 작은 화면용 날짜(span.cat-date-mobile)가 빠짐: 분류 칸 %d개 / 날짜 %d개" % (
+                edu_cat_count, edu_mobile_date_count))
         row_count = len(re.findall(r'<tr data-category="', edu_text))
         if row_count != len(edu_materials):
             err("edu/index.html 목록 행 %d개가 edu/materials.json %d건과 다름 — python3 tools/add_edu.py render 로 다시 그리세요" % (row_count, len(edu_materials)))

@@ -159,6 +159,7 @@ body {
 /* ---------- 초점 표시: 모든 인터랙티브 요소에 3px 고대비 외곽선 ---------- */
 a:focus-visible,
 button:focus-visible,
+summary:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
@@ -170,6 +171,7 @@ textarea:focus-visible {
 @supports not selector(:focus-visible) {
   a:focus,
   button:focus,
+  summary:focus,
   input:focus {
     outline: 3px solid var(--focus);
     outline-offset: 3px;
@@ -262,7 +264,36 @@ main:focus-visible {
   line-height: 1.5;
 }
 
-/* 화면 표시 설정 (JS가 켜진 경우에만 표시) */
+/* 화면 표시 설정: [화면 설정] 버튼 하나로 접어 두고 펼치면 4개 버튼이 나온다.
+   본문에 닿기 전에 지나갈 버튼을 4개에서 1개로 줄인다. */
+.display-settings {
+  display: none;
+  max-width: 100%;
+}
+
+html.js .display-settings {
+  display: block;
+}
+
+/* 펼치면 머리글 안에서 자기 줄 전체를 써서 버튼이 자연스럽게 줄바꿈된다 */
+.display-settings[open] {
+  flex-basis: 100%;
+}
+
+.display-settings > summary {
+  list-style-position: inside;
+}
+
+.display-settings[open] > summary {
+  margin-bottom: 0.45rem;
+}
+
+/* 펼치지 않았을 때는 안쪽 버튼 묶음을 확실히 감춘다 */
+.display-settings:not([open]) > .display-tools {
+  display: none;
+}
+
+/* 화면 표시 설정 버튼 묶음 (JS가 켜진 경우에만 표시) */
 .display-tools {
   display: none;
 }
@@ -507,6 +538,10 @@ blockquote.motto p {
   border-top: 2px solid var(--border);
 }
 
+.board-wrap[hidden] {
+  display: none;
+}
+
 .board-table,
 .edu-table {
   width: 100%;
@@ -582,6 +617,13 @@ blockquote.motto p {
   color: var(--muted);
   font-size: 0.9rem;
   font-weight: 400;
+}
+
+/* 분류 칸 안에 들어가는 작은 화면 전용 날짜.
+   PC의 표 모양에서는 숨겨 날짜 칸(col-date)이 따로 읽히고,
+   작은 화면의 카드 모양에서만 분류 옆에 이어 붙어 한 줄로 읽힌다. */
+.cat-date-mobile {
+  display: none;
 }
 
 .board-table .col-date,
@@ -819,6 +861,17 @@ html.js .edu-tools {
   font-weight: 700;
 }
 
+/* 교육자료 검색·분류 거르기 결과가 없을 때 표 밖에 나타나는 상태 안내 */
+.edu-empty {
+  margin: 0.9rem 0 0;
+  padding: 1rem 0.9rem;
+  border-top: 2px solid var(--border);
+  border-bottom: 2px solid var(--border);
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.65;
+}
+
 /* ---------- 글 아래 이동 링크 ---------- */
 .post-nav {
   margin-top: 2.25rem;
@@ -920,6 +973,7 @@ pre code {
 @media (forced-colors: active) {
   a:focus-visible,
   button:focus-visible,
+  summary:focus-visible,
   input:focus-visible {
     outline: 3px solid Highlight;
   }
@@ -957,53 +1011,124 @@ pre code {
     font-size: 0.98rem;
   }
 
-  .board-table,
-  .edu-table {
-    font-size: 0.85rem;
+  /* 게시판: 좁은 화면에서는 표 대신 한 건씩 카드로 쌓는다.
+     마크업은 표 그대로 두고 모양만 바꾼다(PC에서는 표 모양 유지).
+     카드 한 건 = 분류·날짜 한 줄 → 제목 링크 → 한 줄 설명.
+     a11y.js가 이 폭에서 표 역할(role=presentation)과 열 머리글을
+     걷어 내어 VoiceOver·TalkBack이 카드 순서대로 적게 스와이프한다. */
+  .board-wrap {
+    overflow-x: visible;
   }
 
-  .board-table th,
-  .board-table td,
-  .edu-table th,
-  .edu-table td {
-    padding: 0.45rem 0.3rem;
+  .board-table {
+    display: block;
+    width: 100%;
+    font-size: 1rem;
   }
 
-  .board-table .col-num,
-  .edu-table .col-num {
-    width: 30px;
-    padding-left: 2px;
-    padding-right: 4px;
+  .board-table caption {
+    display: block;
+    padding: 0.45rem 0 0.2rem;
   }
 
-  .board-table .col-cat,
-  .edu-table .col-cat {
-    width: 68px;
+  /* 열 머리글은 지우지 않고 화면에서만 감춘다 (표 역할과 함께 낭독에서도 숨김) */
+  .board-table thead {
+    position: absolute !important;
+    display: block;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .board-table .col-date,
-  .edu-table .col-date {
-    width: 60px;
+  .board-table tbody {
+    display: block;
   }
 
-  /* 작은 화면에서는 날짜와 분류 표시도 줄바꿈해 표가 화면 안에 들어오게 한다 */
-  .board-table .badge,
-  .edu-table .badge,
-  .board-table .col-date,
-  .edu-table .col-date {
+  .board-table tbody tr {
+    display: block;
+    padding: 0.8rem 0.15rem 0.9rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .board-table tbody tr:last-child {
+    border-bottom: 2px solid var(--border);
+  }
+
+  .board-table tbody tr[hidden] {
+    display: none;
+  }
+
+  .board-table tbody td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .board-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* 번호는 작은 화면 카드에서 숨긴다 (제목·분류·날짜만 읽고 보게) */
+  .board-table .col-num {
+    display: none;
+  }
+
+  .board-table .col-cat {
+    width: auto;
+    margin: 0 0 0.1rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
     white-space: normal;
   }
 
-  .board-table .row-summary,
-  .edu-table .row-summary {
-    font-size: 0.82rem;
+  .board-table .col-cat .badge {
+    color: var(--text);
+    white-space: normal;
+  }
+
+  .cat-date-mobile {
+    display: inline;
+  }
+
+  /* 제목 링크는 너비를 다 쓰고, 손가락으로 누르기 좋게 최소 44px 높이를 둔다 */
+  .board-table .col-title a {
+    display: block;
+    min-height: 2.75rem;
+    padding: 0.3rem 0 0.2rem;
+    font-size: 1.08rem;
+    line-height: 1.55;
+  }
+
+  /* 한 줄 설명은 링크와 확실히 구분되는 본문 크기·줄 간격으로 */
+  .board-table .row-summary {
+    margin-top: 0.15rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .board-table .col-date {
+    display: none;
+  }
+
+  .board-table td[colspan] {
+    padding: 1rem 0.15rem;
+    text-align: left;
   }
 }
 
 /* ---------- 인쇄 ---------- */
 @media print {
   .skip-links,
-  .display-tools,
+  .display-settings,
   .edu-tools,
   .site-header .main-nav {
     display: none !important;

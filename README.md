@@ -36,8 +36,8 @@ brainy-blog/
 ├── assets/
 │   ├── style.css                          CSS 변수 기반 라이트/고대비 다크, 글자 크기, 건너뛰기 링크, 초점,
 │   │                                      텍스트 포털형 단일 컬럼·한 줄 번호 메뉴·번호|분류|제목|날짜 게시판 표
-│   ├── a11y.js                            테마 전환, 글자 크기 3단계, aria-live 안내 (의존성 없음)
-│   ├── edu.js                             교육자료 분류 거르기·검색어 거르기, 결과 건수 aria-live 안내
+│   ├── a11y.js                            테마 전환, 글자 크기 3단계, 작은 화면 게시판 표 역할 전환, aria-live 안내 (의존성 없음)
+│   ├── edu.js                             교육자료 분류 거르기·검색어 거르기, 결과 건수 aria-live 안내, 0건이면 표를 숨기고 표 밖 상태 안내 표시
 │   ├── favicon.svg                        세 번째 렌즈 파비콘 (SVG, 세 겹 렌즈 표식)
 │   ├── favicon-16.png                     파비콘 16×16 PNG
 │   ├── favicon-32.png                     파비콘 32×32 PNG
@@ -57,8 +57,8 @@ brainy-blog/
 모든 페이지가 같은 뼈대를 씁니다. 넓은마을(web.kbuwel.or.kr) 공개 공지 목록과 소리샘(sorisem.net)이 쓰는 구조, 곧 **스킵 링크 → 사이트 이름만 있는 간단한 머리글 → 한 줄 번호 메뉴 → 단일 컬럼 목록/본문 → 바닥글**을 따릅니다. 장식 카드·그림자·2단 사이드바는 두지 않습니다. 페이지를 새로 만들 때는 기존 페이지에서 `<body>` 부분을 복사해 아래 순서를 그대로 지킵니다.
 
 1. 건너뛰기 링크 두 개(`본문으로 바로 가기` → `#main-content`, `메뉴로 바로 가기` → `#site-menu`) → `aria-live` 안내 영역
-2. `<header class="site-header">`: 사이트 이름·한 줄 소개·화면 표시 설정 버튼(고대비 다크 모드, 글자 크기 기본/크게/아주 크게)이 한 줄에 있고, 그 아래 `<nav class="main-nav" id="site-menu" aria-label="주요 메뉴">`에 한 줄 번호 메뉴 `1. 홈 | 2. 전체 글 | 3. 앱과 도구 | 4. 소개 | 5. 교육자료`를 둡니다. 번호(`1.`~`5.`)는 화면에만 보이고 스크린리더에는 링크 이름만 읽히게 `aria-hidden="true"`를 붙이고, 현재 페이지에만 `aria-current="page"`를 줍니다. **교육자료는 언제나 마지막(5번)**입니다.
-3. `<div class="container single">` 안에 `<main id="main-content" tabindex="-1">` 하나만 둡니다(단일 컬럼, `<aside>` 사이드바 없음). 게시판은 `<table class="board-table">`로 `번호 | 분류 | 제목 | 날짜` 열 머리글(`<th scope="col">`)을 두고, 한 줄 설명·문서 형식은 제목 아래 `row-summary`에 붙입니다. 홈 본문은 `최신 글 → 공개 앱·도구 → 세 가지 이야기 → 교육자료` 순서이고, **교육자료 섹션이 홈의 마지막 섹션**입니다. 카테고리 메뉴(`<nav aria-label="카테고리 메뉴">`)는 글 목록(`posts/index.html`) 안에만 있습니다.
+2. `<header class="site-header">`: 사이트 이름·한 줄 소개와 **[화면 설정] 접이식 버튼**(`<details class="display-settings">` 기본 접힘, 펼치면 고대비 다크 모드와 글자 크기 기본/크게/아주 크게 버튼)이 한 줄에 있고, 그 아래 `<nav class="main-nav" id="site-menu" aria-label="주요 메뉴">`에 한 줄 번호 메뉴 `1. 홈 | 2. 전체 글 | 3. 앱과 도구 | 4. 소개 | 5. 교육자료`를 둡니다. 번호(`1.`~`5.`)는 화면에만 보이고 스크린리더에는 링크 이름만 읽히게 `aria-hidden="true"`를 붙이고, 현재 페이지에만 `aria-current="page"`를 줍니다. **교육자료는 언제나 마지막(5번)**입니다.
+3. `<div class="container single">` 안에 `<main id="main-content" tabindex="-1">` 하나만 둡니다(단일 컬럼, `<aside>` 사이드바 없음). 게시판은 `<table class="board-table">`로 `번호 | 분류 | 제목 | 날짜` 열 머리글(`<th scope="col">`)을 두고, 한 줄 설명·문서 형식은 제목 아래 `row-summary`에 붙입니다. **작은 화면(40rem 이하)에서는 같은 표가 CSS로 한 건씩 카드 모양으로 쌓입니다** — `col-num`과 `col-date`는 숨기고 `thead`는 visually-hidden, 제목 링크는 최소 44px 터치 영역, 분류 칸 안의 `<span class="cat-date-mobile">, YYYY년 M월 D일</span>`이 분류 옆에 붙어 `분류, 날짜 → 제목 링크 → 한 줄 설명` 세 번으로 읽힙니다. `a11y.js`는 이 폭에서 표에 `role="presentation"`, `thead`에 `aria-hidden="true"`를 주어 PC의 표 탐색을 유지하면서 모바일 VoiceOver·TalkBack에서는 표 셀 탐색 없이 카드 순서대로 읽히게 합니다. 홈 본문은 `최신 글 → 공개 앱·도구 → 세 가지 이야기 → 교육자료` 순서이고, **교육자료 섹션이 홈의 마지막 섹션**입니다. 카테고리 메뉴(`<nav aria-label="카테고리 메뉴">`)는 글 목록(`posts/index.html`) 안에만 있습니다.
 4. 글 상세 페이지는 제목·분류·메타 한 줄 → 구분선 → 본문 → 이전/다음 글·목록으로 돌아가기 링크만 둡니다.
 5. `<footer class="site-footer">`: 공개 문의(`mailto:brainy2357@gmail.com`)와 GitHub Issues 링크, `이 페이지 맨 위로 이동` 링크
 
@@ -94,8 +94,8 @@ python3 -m http.server 8000 --directory brainy-blog
    - 본문의 `[플레이스홀더: ...]`, `[확인 필요: ...]`를 모두 실제 내용으로 바꾸고, 템플릿 안내 상자(`<p class="notice">`)가 있으면 지웁니다. 공개 페이지에 대괄호 자리표시가 남으면 `check_site.py`가 오류로 잡습니다.
    - 제목 계층은 `h1` 하나 → `h2` → `h3` 순서를 지키고, 단계를 건너뛰지 않습니다.
 3. **목록 반영**
-   - `posts/index.html`: 해당 카테고리 게시판 표(`board-table`) 맨 위에 새 행 추가, 번호는 전체 글 수 기준 내림차순, 위쪽 문구와 카테고리 메뉴의 `(n편)` 수정
-   - `index.html`: "최신 글" 게시판 표 맨 위에 새 행 추가, 나머지 행 번호를 1씩 올리고 "전체 글 목록 보기 (현재 n편)" 수정
+   - `posts/index.html`: 해당 카테고리 게시판 표(`board-table`) 맨 위에 새 행 추가, 번호는 전체 글 수 기준 내림차순, 위쪽 문구와 카테고리 메뉴의 `(n편)` 수정. 분류 칸(`col-cat`)에는 작은 화면용 날짜 `<span class="cat-date-mobile">, YYYY년 M월 D일</span>`을 꼭 붙입니다(빠지면 `check_site.py`가 오류로 잡음)
+   - `index.html`: "최신 글" 게시판 표 맨 위에 새 행 추가, 나머지 행 번호를 1씩 올리고 "전체 글 목록 보기 (현재 n편)" 수정(같은 `cat-date-mobile` 포함)
 4. **피드와 사이트맵 반영**
    - `feed.xml`: `<entry>` 추가, 맨 위 `<updated>` 날짜 수정
    - `sitemap.xml`: 새 글의 `<url>` 추가
@@ -106,7 +106,7 @@ python3 -m http.server 8000 --directory brainy-blog
 
 ## 교육자료 올리기 (`/edu/`)
 
-교육자료 게시판은 `edu/index.html` 한 곳에서 목록을 보여 주고, 자료 정보는 `edu/materials.json`에 모아 둡니다. 목록 표(`EDU_LIST_START`~`EDU_LIST_END`, `번호 | 분류 | 제목 | 날짜`, 제목 아래에 `형식 · 한 줄 설명`)와 홈의 최신 교육자료 칸(`EDU_LATEST_START`~`EDU_LATEST_END`, 같은 형식의 표)은 `tools/add_edu.py`가 다시 그립니다.
+교육자료 게시판은 `edu/index.html` 한 곳에서 목록을 보여 주고, 자료 정보는 `edu/materials.json`에 모아 둡니다. 목록 표(`EDU_LIST_START`~`EDU_LIST_END`, `번호 | 분류 | 제목 | 날짜`, 제목 아래에 `형식 · 한 줄 설명`)와 홈의 최신 교육자료 칸(`EDU_LATEST_START`~`EDU_LATEST_END`, 같은 형식의 표)은 `tools/add_edu.py`가 다시 그립니다. 검색·분류 거르기 결과가 0건일 때는 `assets/edu.js`가 표(`.board-wrap`)를 숨기고 표 밖의 상태 안내 `<p id="edu-empty" class="edu-empty" role="status" aria-live="polite" hidden>`를 보여 줍니다(표 안에 안내 행을 넣지 않음).
 
 분류는 `AI 활용`, `접근성·보조기기`, `개발·도구`, `기타` 네 가지입니다.
 
@@ -208,3 +208,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-26: 교육자료 섹션(`/edu/`) 추가 — 분류 거르기·검색어 입력·결과 건수 안내·게시판형 목록 표(`edu/index.html`), 1호 안내서(`edu/2026-12-26-brainy-cleaner-guide.html`), 올리는 방법(`edu/how-to-upload.html`), 템플릿(`edu/_template.html`), 자료 데이터(`edu/materials.json`), 등록 스크립트(`tools/add_edu.py`), `assets/edu.js`. `feed.xml`·`sitemap.xml`·`check_site.py`에 `/edu/` 검사 반영
 - 2026-12-26: 교육자료 게시판 순서를 마지막으로 이동 — 가로 탭(`홈 | 전체 글 | 앱과 도구 | 소개 | 교육자료`), 사이드바 카테고리 목록, 홈 본문의 교육자료 최신 섹션. `check_site.py`가 탭·사이드바 순서와 홈 마지막 섹션을 검사하도록 보강
 - 2026-12-27: 넓은마을(web.kbuwel.or.kr)·소리샘(sorisem.net)식 텍스트 포털 디자인으로 개편 — 좌측 사이드바·카드·2단 레이아웃을 걷어내고 단일 컬럼, 한 줄 번호 메뉴(`1. 홈 | 2. 전체 글 | 3. 앱과 도구 | 4. 소개 | 5. 교육자료`), `본문으로 바로 가기`·`메뉴로 바로 가기` 두 스킵 링크, 홈·글 목록·교육자료 게시판을 `번호 | 분류 | 제목 | 날짜` 표로 통일. `add_edu.py`·`check_site.py`·README를 새 레이아웃에 맞게 고침
+- 2026-12-27: 모바일 VoiceOver·TalkBack 개선 3건 — ① 40rem 이하에서 게시판 표를 한 건씩 카드로 전환(분류·날짜 한 줄 → 제목 링크 → 한 줄 설명, 번호·열 머리글 숨김, `a11y.js`가 `role="presentation"`으로 표 역할 해제) ② 머리글의 화면 표시 설정 4버튼을 `<details class="display-settings">` [화면 설정] 하나로 접음 ③ 교육자료 빈 결과 안내를 표 밖 `#edu-empty` 상태 영역으로 분리하고 0건이면 표를 숨김. `add_edu.py`·`edu.js`·`check_site.py`에 반영

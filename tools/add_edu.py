@@ -109,14 +109,28 @@ def summary_line(material):
     return fmt or summary
 
 
+def korean_date(iso_date):
+    """'2026-12-26' → '2026년 12월 26일'. 작은 화면 카드에서 분류 옆에 붙는 날짜."""
+    parts = str(iso_date).split("-")
+    if len(parts) == 3 and all(p.isdigit() for p in parts):
+        return "%d년 %d월 %d일" % (int(parts[0]), int(parts[1]), int(parts[2]))
+    return str(iso_date)
+
+
 def row_html(material, number):
-    """게시판 표 한 행: 번호 | 분류 | 제목(+형식·설명) | 날짜"""
+    """게시판 표 한 행: 번호 | 분류 | 제목(+형식·설명) | 날짜
+
+    분류 칸 안의 span.cat-date-mobile은 작은 화면(카드 모양)에서만 보이는 날짜다.
+    PC의 표 모양에서는 숨겨져 날짜 칸(col-date)이 따로 읽히고,
+    작은 화면에서는 분류와 날짜가 한 줄로 읽히도록 한다.
+    """
     category = material["category"]
     code = CATEGORY_CODES[category]
     title = html.escape(material["title"], quote=True)
     sub = html.escape(summary_line(material), quote=True)
     href = html.escape(material["href"], quote=True)
     date = html.escape(material["date"], quote=True)
+    date_mobile = html.escape(", " + korean_date(material["date"]), quote=True)
     keywords = html.escape(
         ("%s %s %s" % (material.get("keywords", ""), category, material.get("format", ""))).lower(),
         quote=True,
@@ -124,25 +138,16 @@ def row_html(material, number):
     return (
         '<tr data-category="%s" data-keywords="%s">\n'
         '  <td class="col-num">%d</td>\n'
-        '  <td class="col-cat"><span class="badge">%s</span></td>\n'
+        '  <td class="col-cat"><span class="badge">%s</span><span class="cat-date-mobile">%s</span></td>\n'
         '  <td class="col-title"><a href="%s">%s</a><span class="row-summary">%s</span></td>\n'
         '  <td class="col-date"><time datetime="%s">%s</time></td>\n'
         "</tr>"
-    ) % (code, keywords, number, html.escape(category, quote=True), href, title, sub, date, date)
-
-
-def empty_row_html():
-    return (
-        '<tr id="edu-empty" hidden>\n'
-        '  <td colspan="4">조건에 맞는 자료가 없습니다. 검색어를 지우거나 다른 분류를 골라 주세요.</td>\n'
-        "</tr>"
-    )
+    ) % (code, keywords, number, html.escape(category, quote=True), date_mobile, href, title, sub, date, date)
 
 
 def render_rows(materials):
     total = len(materials)
     rows = [row_html(m, total - i) for i, m in enumerate(materials)]
-    rows.append(empty_row_html())
     return "\n".join(rows)
 
 
@@ -168,11 +173,12 @@ def render_latest(materials, link_prefix="edu/"):
     ]
     for i, m in enumerate(latest):
         date = html.escape(m["date"], quote=True)
+        date_mobile = html.escape(", " + korean_date(m["date"]), quote=True)
         lines.append('            <tr>')
         lines.append('              <td class="col-num">%d</td>' % (total - i))
         lines.append(
-            '              <td class="col-cat"><span class="badge">%s</span></td>'
-            % html.escape(m["category"], quote=True)
+            '              <td class="col-cat"><span class="badge">%s</span><span class="cat-date-mobile">%s</span></td>'
+            % (html.escape(m["category"], quote=True), date_mobile)
         )
         lines.append(
             '              <td class="col-title"><a href="%s">%s</a><span class="row-summary">%s</span></td>'
@@ -213,6 +219,8 @@ def update_count(materials):
     )
     if not pattern.search(text):
         raise SystemExit("edu/index.html에서 edu-count 안내 줄을 찾지 못했습니다.")
+    if 'id="edu-empty"' not in text:
+        raise SystemExit("edu/index.html에서 빈 결과 안내(p id=\"edu-empty\")를 찾지 못했습니다. 표 밖에 두어야 합니다.")
     message = "전체 %d건을 모두 보여 주고 있습니다." % len(materials)
     text = pattern.sub(lambda m: m.group(1) + message + m.group(2), text, count=1)
     with open(EDU_INDEX, "w", encoding="utf-8") as fh:

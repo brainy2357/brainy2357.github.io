@@ -2,6 +2,8 @@
    세 번째 렌즈 — 교육자료 게시판 거르기·검색 (의존성 없음)
    · 분류 버튼(aria-pressed)과 검색어 입력으로 목록 행을 거릅니다.
    · 결과 건수는 aria-live="polite" 영역에 글로 안내합니다.
+   · 결과가 0건이면 표(.board-wrap)를 숨기고, 표 밖의 상태 안내
+     (#edu-empty, role="status")를 보여 줍니다.
    · JavaScript가 꺼지면 이 도구는 숨겨지고 전체 목록이 그대로 보입니다.
    ========================================================= */
 (function () {
@@ -21,7 +23,14 @@
   var rows = Array.prototype.slice.call(
     tbody.querySelectorAll("tr[data-category]")
   );
-  var emptyRow = document.getElementById("edu-empty");
+  var emptyEl = document.getElementById("edu-empty");
+  var boardWrap = null;
+  for (var node = tbody; node && node !== document.body; node = node.parentNode) {
+    if (node.className && (" " + node.className + " ").indexOf(" board-wrap ") !== -1) {
+      boardWrap = node;
+      break;
+    }
+  }
   var state = { filter: "all", query: "" };
 
   function normalize(text) {
@@ -49,11 +58,21 @@
       }
     });
 
-    if (emptyRow) {
-      if (shown === 0) {
-        emptyRow.removeAttribute("hidden");
+    var isEmpty = shown === 0;
+
+    if (emptyEl) {
+      if (isEmpty) {
+        emptyEl.removeAttribute("hidden");
       } else {
-        emptyRow.setAttribute("hidden", "");
+        emptyEl.setAttribute("hidden", "");
+      }
+    }
+
+    if (boardWrap) {
+      if (isEmpty) {
+        boardWrap.setAttribute("hidden", "");
+      } else {
+        boardWrap.removeAttribute("hidden");
       }
     }
 
