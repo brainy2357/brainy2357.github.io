@@ -282,6 +282,8 @@ html.js .display-settings {
 
 .display-settings > summary {
   list-style-position: inside;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .display-settings[open] > summary {
