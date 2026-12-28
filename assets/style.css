@@ -539,19 +539,9 @@ blockquote.motto p {
   margin-bottom: 0;
 }
 
-/* 공지모아 소개(#app-noticemoa): 앱 카드 안에서 Brainy Cleaner 소개 페이지처럼
-   큰 절(h3)은 밑줄로, 작은 절(h4)은 굵은 글씨로 구분한다. */
-#app-noticemoa h3 {
-  margin-top: 2rem;
-  padding-bottom: 0.3rem;
-  border-bottom: 2px solid var(--border-soft);
-}
-
-#app-noticemoa h4 {
-  margin: 1.5rem 0 0.45rem;
-  font-size: 1.125rem;
-  line-height: 1.5;
-  font-weight: 800;
+/* 앱 카드 안 소절(h3): 카드마다 같은 간격과 모양으로 둔다 */
+.app-card h3 {
+  margin-top: 1.35rem;
 }
 
 /* ---------- 게시판 표: 번호 | 분류 | 제목 | 날짜 ---------- */
