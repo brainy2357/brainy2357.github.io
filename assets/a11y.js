@@ -143,10 +143,12 @@
   /* ---------- 작은 화면 게시판 표: 카드 묶음 목록으로 읽히게 역할을 바꾼다 ----------
      마크업은 표 그대로 두고, PC 폭에서는 표 탐색(열 머리글·셀 이동)을 유지한다.
      좁은 화면(40rem 이하)에서는 CSS가 행을 카드로 쌓으므로 표 역할과
-     열 머리글(thead)을 낭독에서도 숨기고, tbody를 목록(list)·행을 항목(listitem)으로
-     바꿔 VoiceOver·TalkBack이 목록 탐색으로 건너뛰고
+     열 머리글(thead)을 낭독에서도 숨기고, 표를 감싼 .board-wrap을 목록(list),
+     각 행을 항목(listitem)으로 바꿔 VoiceOver·TalkBack이 목록 탐색으로 건너뛰고
      분류·날짜 → 제목 링크 → 한 줄 설명 순서로 적게 스와이프하게 한다.
-     칸(td)은 role="none"으로 두어 '셀'이라는 안내가 끼어들지 않게 한다. */
+     (tbody는 Chrome·Safari 접근성 트리에 내보내지 않는 요소라 tbody 대신
+     바깥 묶음에 list 역할을 준다.) 칸(td)은 role="none"으로 두어
+     '셀'이라는 안내가 끼어들지 않게 한다. */
   var narrowQuery =
     typeof window.matchMedia === "function"
       ? window.matchMedia("(max-width: 40rem)")
@@ -154,6 +156,15 @@
   var boardTables = Array.prototype.slice.call(
     document.querySelectorAll("table.board-table")
   );
+
+  function findBoardWrap(table) {
+    for (var node = table.parentNode; node && node !== document.body; node = node.parentNode) {
+      if (node.className && (" " + node.className + " ").indexOf(" board-wrap ") !== -1) {
+        return node;
+      }
+    }
+    return null;
+  }
 
   function setRowRoles(row, mobile) {
     var cells = Array.prototype.slice.call(row.children);
@@ -176,21 +187,22 @@
       var head = table.querySelector("thead");
       var body = table.querySelector("tbody");
       var rows = body ? Array.prototype.slice.call(body.querySelectorAll("tr")) : [];
+      var wrap = findBoardWrap(table);
       if (mobile) {
         table.setAttribute("role", "presentation");
         if (head) {
           head.setAttribute("aria-hidden", "true");
         }
-        if (body) {
-          body.setAttribute("role", "list");
+        if (wrap) {
+          wrap.setAttribute("role", "list");
         }
       } else {
         table.removeAttribute("role");
         if (head) {
           head.removeAttribute("aria-hidden");
         }
-        if (body) {
-          body.removeAttribute("role");
+        if (wrap) {
+          wrap.removeAttribute("role");
         }
       }
       rows.forEach(function (row) {

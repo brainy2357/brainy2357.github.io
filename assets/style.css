@@ -1077,6 +1077,17 @@ pre code {
     padding: 0.35rem 0;
   }
 
+  .site-brand a {
+    display: inline-block;
+    padding-top: 0.5rem;
+  }
+
+  .footer-top a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
   .footer-links {
     gap: 0.35rem 1.25rem;
   }
