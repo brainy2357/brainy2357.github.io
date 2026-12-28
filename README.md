@@ -15,7 +15,7 @@
 ```
 brainy-blog/
 ├── .nojekyll                              GitHub Pages가 폴더·밑줄 파일을 그대로 제공
-├── index.html                             홈: 공지 배너(새 소식), 대표 문장, 최신 글 게시판 표(번호·분류·제목·날짜), 공개 앱·도구(공지모아 Android·Windows, Brainy Cleaner, Brainy AI), 세 가지 이야기, 교육자료 최신 표
+├── index.html                             홈: 공지 배너(새 소식), 대표 문장, 최신 글 게시판 표(번호·분류·제목·날짜), 공개 앱·도구(Brainy Cleaner, 공지모아 Android, 공지모아 Windows, Brainy AI), 세 가지 이야기, 교육자료 최신 표
 ├── 404.html                               없는 주소 안내 페이지 (루트 절대 경로 사용)
 ├── favicon.ico                            브라우저 기본 파비콘 (16/32/48 멀티 사이즈)
 ├── posts/
@@ -31,8 +31,9 @@ brainy-blog/
 │   ├── _template.html                     새 교육자료 HTML 페이지 템플릿 (밑줄로 시작해 공개 페이지 검사에서 제외)
 │   ├── materials.json                     교육자료 목록 데이터 (제목·분류·날짜·형식·주소·한 줄 설명·검색어)
 │   └── files/                             올린 PDF·문서 파일이 복사되는 폴더 (첫 파일을 올리면 생김)
-├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아 Android·Windows)
+├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아 Android, 공지모아 Windows)
 ├── apps/brainy-cleaner/index.html          Brainy Cleaner 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
+├── apps/noticemoa-windows/index.html       공지모아 Windows 소개와 내려받기 (새 버전 공개 때 버전·링크·용량·SHA-256 수정)
 ├── about/index.html                       소개: 최상민, 나감이, 접근성 선언, 이메일·GitHub 문의 창구
 ├── assets/
 │   ├── style.css                          CSS 변수 기반 라이트/고대비 다크, 글자 크기, 건너뛰기 링크, 초점,
@@ -215,3 +216,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-28: 3편 본문에 AI 생성 수채화 참고 삽화 3장(`<figure>`/`<figcaption>`) 추가 — `assets/images/2026-12-28-ep03-mulhoe.png`·`ep03-gelato.png`·`ep03-jeongdongjin.png`, `style.css`에 본문 삽화 최소 스타일(`max-width: 100%; height: auto` 등) 추가
 - 2026-12-28: 앱과 도구 페이지(`apps/index.html`)에 공지모아 Windows 1.3.0 공개 반영 — 공식 소개 페이지(별도 GitHub Pages `https://brainy2357.github.io/noticemoa-windows/`), 다운로드 페이지, 실행 파일 바로 내려받기, GitHub 저장소 링크 추가, `sitemap.xml`의 `/apps/` lastmod 갱신
 - 2026-12-28: 홈(`index.html`)에 공지모아 Windows 1.3.0과 Brainy Cleaner 소개 페이지 반영 — 공지 배너를 여러 줄(`div.notice-bar`, `role="note"`)로 바꿔 공지모아 Windows 공식 소개 페이지·최신 버전 내려받기, Brainy Cleaner 소개와 내려받기 페이지, 3편 새 글 안내를 담음. 공개 앱·도구에 공지모아 Windows 1.3.0 카드를 추가하고 각 앱 카드에 소개 페이지로 가는 링크를 붙임. `style.css`에 공지 배너 여러 줄 사이 간격(`.notice-bar p + p`) 추가
+- 2026-12-28: 공지모아 Android와 공지모아 Windows 페이지 분리·신설 — `apps/noticemoa-windows/index.html`(Brainy Cleaner 소개 페이지와 같은 구조·스타일로 기능, 내려받기, SHA-256 확인, 키보드·화면낭독기 사용법, 주의할 점, 확인한 범위, 데이터 위치, 제거, 개인정보처리방침, 문의·라이선스 안내), `apps/index.html`의 `#app-noticemoa`는 Android 내용만 남기고 `#app-noticemoa-windows` 카드 신설, 하단 앱 공개 현황을 Android·Windows 두 줄로 분리, 홈 배너·앱 카드의 공지모아 Windows 기본 링크를 새 페이지로 통일, `sitemap.xml`에 `/apps/noticemoa-windows/` 추가
