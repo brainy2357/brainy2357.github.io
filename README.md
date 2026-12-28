@@ -33,7 +33,6 @@ brainy-blog/
 │   └── files/                             올린 PDF·문서 파일이 복사되는 폴더 (첫 파일을 올리면 생김)
 ├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아 Android·Windows)
 ├── apps/brainy-cleaner/index.html          Brainy Cleaner 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
-├── apps/noticemoa-windows/index.html       공지모아 Windows 소개와 내려받기 (새 버전 공개 때 버전·링크·용량·SHA-256 수정)
 ├── about/index.html                       소개: 최상민, 나감이, 접근성 선언, 이메일·GitHub 문의 창구
 ├── assets/
 │   ├── style.css                          CSS 변수 기반 라이트/고대비 다크, 글자 크기, 건너뛰기 링크, 초점,
@@ -217,4 +216,5 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-28: 앱과 도구 페이지(`apps/index.html`)에 공지모아 Windows 1.3.0 공개 반영 — 공식 소개 페이지(별도 GitHub Pages `https://brainy2357.github.io/noticemoa-windows/`), 다운로드 페이지, 실행 파일 바로 내려받기, GitHub 저장소 링크 추가, `sitemap.xml`의 `/apps/` lastmod 갱신
 - 2026-12-28: 홈(`index.html`)에 공지모아 Windows 1.3.0과 Brainy Cleaner 소개 페이지 반영 — 공지 배너를 여러 줄(`div.notice-bar`, `role="note"`)로 바꿔 공지모아 Windows 공식 소개 페이지·최신 버전 내려받기, Brainy Cleaner 소개와 내려받기 페이지, 3편 새 글 안내를 담음. 공개 앱·도구에 공지모아 Windows 1.3.0 카드를 추가하고 각 앱 카드에 소개 페이지로 가는 링크를 붙임. `style.css`에 공지 배너 여러 줄 사이 간격(`.notice-bar p + p`) 추가
 - 2026-12-28: 공지모아 Android와 공지모아 Windows 페이지 분리·신설 — `apps/noticemoa-windows/index.html`(Brainy Cleaner 소개 페이지와 같은 구조·스타일로 기능, 내려받기, SHA-256 확인, 키보드·화면낭독기 사용법, 주의할 점, 확인한 범위, 데이터 위치, 제거, 개인정보처리방침, 문의·라이선스 안내), `apps/index.html`의 `#app-noticemoa`는 Android 내용만 남기고 `#app-noticemoa-windows` 카드 신설, 하단 앱 공개 현황을 Android·Windows 두 줄로 분리, 홈 배너·앱 카드의 공지모아 Windows 기본 링크를 새 페이지로 통일, `sitemap.xml`에 `/apps/noticemoa-windows/` 추가
+- 2026-12-28: 공지모아 Windows 중복 페이지(`apps/noticemoa-windows/`) 삭제 — 홈·앱과 도구(`#app-noticemoa`)·공지 배너의 링크를 `apps/index.html#app-noticemoa`로 정리하고 홈 카드 링크 문구를 `공지모아 소개와 Windows 내려받기 페이지 보기`로 고침, 홈 카드 설명에서 안드로이드·윈도우 출시 문장 삭제, `#app-noticemoa`에 최신 버전 배포 페이지(`releases/latest`) 링크 추가, `sitemap.xml`·README 폴더 구조에서 항목 제거
 - 2026-12-28: 홈·앱과 도구의 앱 카드 통합과 버전 표기 통일 — 홈(`index.html`)의 공지모아·공지모아 Windows 카드를 하나의 `공지모아` 카드로 합치고 상태를 `정식 출시 (Android) / 공개 중 (v1.3.0, Windows)`, Brainy Cleaner를 `공개 중 (v0.1.2, Windows)`로 표기, 공지 배너 버전을 `공지모아 Windows v1.3.0`·`Brainy Cleaner v0.1.2`로 맞춤. `apps/index.html`의 `#app-noticemoa-windows`를 지우고 `#app-noticemoa` 하나에 안드로이드 앱과 Windows 프로그램(상세 페이지·공식 GitHub Pages·저장소·v1.3.0 EXE 내려받기)을 함께 담고, Brainy Cleaner 상태를 `공개 중 (v0.1.2, Windows)`로 고침. 하단 앱 공개 현황을 공지모아 한 줄로 묶고 상세 페이지 버전 표기도 `v0.1.2`·`v1.3.0`으로 정리
