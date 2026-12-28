@@ -518,6 +518,10 @@ blockquote.motto p {
   margin-right: 0.4rem;
 }
 
+.notice-bar p + p {
+  margin-top: 0.35rem;
+}
+
 /* ---------- 앱 소개 블록 (카드 대신 구분선만) ---------- */
 .app-card {
   margin: 0 0 1.15rem;
