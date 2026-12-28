@@ -21,7 +21,8 @@ brainy-blog/
 ├── posts/
 │   ├── index.html                         전체 글 목록 (카테고리별 이동 링크)
 │   ├── 2026-12-25-third-lens-ep01.html    1편 정식 글 (세계관 편)
-│   ├── 2026-12-26-brainy-cleaner-release.html 2편 정식 글 (Brainy Cleaner 공개, 새 글은 이 파일을 복사해 작성)
+│   ├── 2026-12-26-brainy-cleaner-release.html 2편 정식 글 (Brainy Cleaner 공개)
+│   ├── 2026-12-28-gangneung-jeongdongjin-daytrip.html 3편 정식 글 (강릉·정동진 당일치기, 새 글은 이 파일을 복사해 작성)
 │   └── 2026-12-25-third-lens-template.html  예전 템플릿 주소 → 1편 정식 주소로 이동하는 안내 페이지
 ├── edu/
 │   ├── index.html                         교육자료 게시판 (분류 거르기·검색어 입력·게시판형 목록 표)
@@ -83,8 +84,8 @@ python3 -m http.server 8000 --directory brainy-blog
 ## 새 글 추가 절차
 
 1. **최근 글 복사**
-   최근 글 `posts/2026-12-26-brainy-cleaner-release.html`을 `posts/YYYY-MM-DD-영문-슬러그.html`로 복사합니다.
-   예: `cp posts/2026-12-26-brainy-cleaner-release.html posts/2027-01-05-next-post.html`
+   최근 글 `posts/2026-12-28-gangneung-jeongdongjin-daytrip.html`을 `posts/YYYY-MM-DD-영문-슬러그.html`로 복사합니다.
+   예: `cp posts/2026-12-28-gangneung-jeongdongjin-daytrip.html posts/2027-01-05-next-post.html`
 2. **글 파일 고치기**
    - `<title>글 제목 - 세 번째 렌즈</title>`
    - `<meta name="description" content="...">` (한두 문장 요약)
@@ -209,3 +210,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-26: 교육자료 게시판 순서를 마지막으로 이동 — 가로 탭(`홈 | 전체 글 | 앱과 도구 | 소개 | 교육자료`), 사이드바 카테고리 목록, 홈 본문의 교육자료 최신 섹션. `check_site.py`가 탭·사이드바 순서와 홈 마지막 섹션을 검사하도록 보강
 - 2026-12-27: 넓은마을(web.kbuwel.or.kr)·소리샘(sorisem.net)식 텍스트 포털 디자인으로 개편 — 좌측 사이드바·카드·2단 레이아웃을 걷어내고 단일 컬럼, 한 줄 번호 메뉴(`1. 홈 | 2. 전체 글 | 3. 앱과 도구 | 4. 소개 | 5. 교육자료`), `본문으로 바로 가기`·`메뉴로 바로 가기` 두 스킵 링크, 홈·글 목록·교육자료 게시판을 `번호 | 분류 | 제목 | 날짜` 표로 통일. `add_edu.py`·`check_site.py`·README를 새 레이아웃에 맞게 고침
 - 2026-12-27: 모바일 VoiceOver·TalkBack 개선 3건 — ① 40rem 이하에서 게시판 표를 한 건씩 카드로 전환(분류·날짜 한 줄 → 제목 링크 → 한 줄 설명, 번호·열 머리글 숨김, `a11y.js`가 `role="presentation"`으로 표 역할 해제) ② 머리글의 화면 표시 설정 4버튼을 `<details class="display-settings">` [화면 설정] 하나로 접음 ③ 교육자료 빈 결과 안내를 표 밖 `#edu-empty` 상태 영역으로 분리하고 0건이면 표를 숨김. `add_edu.py`·`edu.js`·`check_site.py`에 반영
+- 2026-12-28: 3편 「나감이랑 성탄절 겨울바다, 강릉·정동진 당일치기」 정식 발행 (`posts/2026-12-28-gangneung-jeongdongjin-daytrip.html`) — 민이랑 나감이 첫 글. 홈·글 목록(민이랑 나감이 게시판 신설)·`feed.xml`·`sitemap.xml` 반영, 2편 하단에 다음 글 링크 추가

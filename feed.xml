@@ -5,13 +5,22 @@
   <link rel="self" type="application/atom+xml" href="https://brainy2357.github.io/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://brainy2357.github.io/"/>
   <id>https://brainy2357.github.io/</id>
-  <updated>2026-12-26T18:00:00+09:00</updated>
+  <updated>2026-12-28T16:20:00+09:00</updated>
   <author>
     <name>최상민</name>
     <uri>https://brainy2357.github.io/about/</uri>
   </author>
   <rights>© 2026 최상민</rights>
   <!-- 새 글을 올리면 entry를 하나 더 추가하고, 위의 updated 날짜를 그 글의 날짜로 바꿉니다. -->
+  <entry>
+    <title>나감이랑 성탄절 겨울바다, 강릉·정동진 당일치기</title>
+    <link rel="alternate" type="text/html" href="https://brainy2357.github.io/posts/2026-12-28-gangneung-jeongdongjin-daytrip.html"/>
+    <id>https://brainy2357.github.io/posts/2026-12-28-gangneung-jeongdongjin-daytrip.html</id>
+    <published>2026-12-28T16:20:00+09:00</published>
+    <updated>2026-12-28T16:20:00+09:00</updated>
+    <category term="민이랑 나감이"/>
+    <summary type="text">성탄절에 안내견 나감이, 여자친구 로희와 함께 AI로 동선을 짜서 다녀온 강릉·정동진 당일치기 기록. 복지콜과 강원도광역콜 이동, 안목항 물회와 순두부 젤라또, 정동진 카페와 겨울바다, 미리 챙긴 것을 정리했습니다.</summary>
+  </entry>
   <entry>
     <title>교육자료 게시판을 열었습니다 — Brainy Cleaner 화면낭독기·키보드 사용 안내</title>
     <link rel="alternate" type="text/html" href="https://brainy2357.github.io/edu/"/>
