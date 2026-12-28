@@ -31,7 +31,7 @@ brainy-blog/
 │   ├── _template.html                     새 교육자료 HTML 페이지 템플릿 (밑줄로 시작해 공개 페이지 검사에서 제외)
 │   ├── materials.json                     교육자료 목록 데이터 (제목·분류·날짜·형식·주소·한 줄 설명·검색어)
 │   └── files/                             올린 PDF·문서 파일이 복사되는 폴더 (첫 파일을 올리면 생김)
-├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아)
+├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아 Android·Windows)
 ├── apps/brainy-cleaner/index.html          Brainy Cleaner 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
 ├── about/index.html                       소개: 최상민, 나감이, 접근성 선언, 이메일·GitHub 문의 창구
 ├── assets/
@@ -213,3 +213,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-27: 모바일 VoiceOver·TalkBack 개선 3건 — ① 40rem 이하에서 게시판 표를 한 건씩 카드로 전환(분류·날짜 한 줄 → 제목 링크 → 한 줄 설명, 번호·열 머리글 숨김, `a11y.js`가 `role="presentation"`으로 표 역할 해제) ② 머리글의 화면 표시 설정 4버튼을 `<details class="display-settings">` [화면 설정] 하나로 접음 ③ 교육자료 빈 결과 안내를 표 밖 `#edu-empty` 상태 영역으로 분리하고 0건이면 표를 숨김. `add_edu.py`·`edu.js`·`check_site.py`에 반영
 - 2026-12-28: 3편 「나감이랑 성탄절 겨울바다, 강릉·정동진 당일치기」 정식 발행 (`posts/2026-12-28-gangneung-jeongdongjin-daytrip.html`) — 민이랑 나감이 첫 글. 홈·글 목록(민이랑 나감이 게시판 신설)·`feed.xml`·`sitemap.xml` 반영, 2편 하단에 다음 글 링크 추가
 - 2026-12-28: 3편 본문에 AI 생성 수채화 참고 삽화 3장(`<figure>`/`<figcaption>`) 추가 — `assets/images/2026-12-28-ep03-mulhoe.png`·`ep03-gelato.png`·`ep03-jeongdongjin.png`, `style.css`에 본문 삽화 최소 스타일(`max-width: 100%; height: auto` 등) 추가
+- 2026-12-28: 앱과 도구 페이지(`apps/index.html`)에 공지모아 Windows 1.3.0 공개 반영 — 공식 소개 페이지(별도 GitHub Pages `https://brainy2357.github.io/noticemoa-windows/`), 다운로드 페이지, 실행 파일 바로 내려받기, GitHub 저장소 링크 추가, `sitemap.xml`의 `/apps/` lastmod 갱신
