@@ -15,7 +15,7 @@
 ```
 brainy-blog/
 ├── .nojekyll                              GitHub Pages가 폴더·밑줄 파일을 그대로 제공
-├── index.html                             홈: 공지 배너(새 소식), 대표 문장, 최신 글 게시판 표(번호·분류·제목·날짜), 공개 앱·도구(Brainy Cleaner, 공지모아 Android·Windows, Brainy AI), 세 가지 이야기, 교육자료 최신 표
+├── index.html                             홈: 대표 문장, 최신 글 게시판 표(번호·분류·제목·날짜), 공개 앱·도구(Brainy Cleaner, 공지모아 Android·Windows, Brainy AI), 세 가지 이야기, 교육자료 최신 표
 ├── 404.html                               없는 주소 안내 페이지 (루트 절대 경로 사용)
 ├── favicon.ico                            브라우저 기본 파비콘 (16/32/48 멀티 사이즈)
 ├── posts/
@@ -224,3 +224,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-29: 교육자료 게시판(`edu/index.html`) 정리 — 방문자에게 필요 없는 올리기 원칙·안내 두 문단(‘화면낭독기와 키보드로 따라 할 수 있도록…’, ‘처음 보셨나요? …’)을 걷어내고 소개 한 문장과 자료 목록만 남김. 표 설명(caption)을 “교육자료 목록 — 최신 자료부터. 제목 아래에 문서 형식과 한 줄 설명이 있습니다.”로 다듬고, 메타 설명에서도 올리기 원칙 문구 제거. 홈 교육자료 소개에서도 “화면낭독기와 키보드로 따라 할 수 있도록 간결한 HTML 문서로 올립니다.” 문장 삭제. 운영자용 `edu/how-to-upload.html`은 파일로 유지하되 게시판 링크를 빼고 `noindex`·`sitemap.xml` 제외(README에만 참고). 모바일 VoiceOver·TalkBack 개선 — 작은 화면 게시판을 `role="list"`/`listitem` 목록 구조로 읽히게 하고(칸은 `role="none"`), 작은 화면 날짜 앞 쉼표를 `aria-hidden`으로 눈에만 보이게 하며, 분류 버튼 간격 확대·게시글 아래 이동 링크·바닥글 링크 터치 영역 44px·검색칸 iOS 기본 모양 제거. `add_edu.py`·`check_site.py`·`accessibility-checklist.md` 반영
 - 2026-12-29: 앱과 도구 페이지(`apps/index.html`)의 `Brainy Cleaner`·`공지모아` 소개 블록을 같은 틀·같은 순서로 정비 — 두 앱 모두 상태 → 소개 → 주요 기능(h3) → 내려받기(h3) → 사용할 때 주의할 점(h3) → 저장소와 문의(h3) 순서로 맞추고, `Brainy Cleaner`에 v0.1.2 exe 바로 내려받기 버튼·최신 버전 배포 페이지·GitHub Issues 링크를 더했으며, `공지모아`는 두 플랫폼 내용을 한 주요 기능 목록으로 합치고 내려받기 버튼(`Google Play에서 공지모아 설치하기 (무료)`, `공지모아 Windows v1.3.0 내려받기 (exe 파일, 약 16.4MB)`)와 배포·SHA-256·개인정보처리방침 링크를 같은 모양으로 정리함(상태 표기·모든 링크·SHA-256 값 유지). `assets/style.css`의 `#app-noticemoa` 전용 h3/h4 규칙을 걷어내고 모든 앱 카드의 h3 소절이 같은 간격·모양을 쓰게 함. `index.html`(홈)과 `apps/brainy-cleaner/index.html`은 그대로 둠
 - 2026-12-29: 소개 페이지(`about/index.html`) 정비 — 운영자 소개 문단을 최신 이력으로 고치고(점역교정사·정보화·AI 강사·사회복지사로 일하고 있으며, Brainy Cleaner·Brainy AI·공지모아 프로그램을 AI와 함께 만듭니다), 미니자서전 문체 설명 문단을 삭제. ‘접근성 선언’을 `h3` 소절(페이지 구성·모든 페이지에 적용한 것·게시판과 모바일 화면·키보드와 화면 설정·검증)로 나누어 현재 블로그 구조(홈·전체 글·앱과 도구·소개·교육자료, 운영자 직접 게시와 분류·검색)와 실제 적용한 기능(건너뛰기 링크 2개, 랜드마크·`role="search"`, 번호 메뉴 `aria-hidden`·`aria-current`, 모바일 `list`/`listitem`·44px 터치 영역·날짜 쉼표 `aria-hidden`, `[화면 설정]` 접이식·글자 크기 3단계·고대비 다크 모드, `aria-live`, 대체 텍스트·AI 이미지 캡션)을 반영. 메타 설명을 새 내용에 맞게 고치고 `sitemap.xml`의 `/about/` lastmod를 2026-12-29로 갱신
+- 2026-12-29: 홈(`index.html`) 상단 공지 배너 제거 — 공지모아 Windows v1.3.0·Brainy Cleaner v0.1.2·3편 새 글을 알리던 `div.notice-bar`(`role="note"`) 블록을 지워 바로 아래 `최신 글`·`공개 앱·도구` 섹션만 남김. 다른 페이지에서 쓰지 않는 `assets/style.css`의 `.notice-bar` 규칙·`--notice-bg` 변수·강제 색 대비 목록의 `.notice-bar`를 함께 걷어내고, README 폴더 구조 설명에서 공지 배너 문구를 뺌

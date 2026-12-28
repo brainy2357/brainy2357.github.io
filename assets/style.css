@@ -24,7 +24,6 @@
   --focus: #015a2c;
   --green: #03a94d;       /* 포인트 그린: 강조선·장식 전용 */
   --green-deep: #028a3d;  /* 딥 그린: 강조선·장식 전용 */
-  --notice-bg: #e8f5ec;
   --header-bg: #ffffff;
   --measure: 70ch;
   --column: 50rem;
@@ -47,7 +46,6 @@
     --focus: #ffd54f;
     --green: #6fe39a;
     --green-deep: #4bc97e;
-    --notice-bg: #143020;
     --header-bg: #0d0d0d;
   }
 }
@@ -73,7 +71,6 @@ html[data-theme="dark"] {
   --focus: #ffd54f;
   --green: #6fe39a;
   --green-deep: #4bc97e;
-  --notice-bg: #143020;
   --header-bg: #0d0d0d;
 }
 
@@ -212,8 +209,7 @@ main:focus-visible {
 
 .single .board-wrap,
 .single .edu-tools,
-.single .edu-count,
-.single .notice-bar {
+.single .edu-count {
   max-width: none;
 }
 
@@ -496,31 +492,6 @@ blockquote.motto p {
   font-size: 1.2rem;
   font-weight: 800;
   line-height: 1.6;
-}
-
-/* ---------- 공지 한 줄 배너 ---------- */
-.notice-bar {
-  margin: 0 0 1.25rem;
-  padding: 0.55rem 0.9rem;
-  background: var(--notice-bg);
-  border-left: 6px solid var(--green);
-  font-size: 0.98rem;
-  line-height: 1.65;
-}
-
-.notice-bar p,
-.single .notice-bar,
-.notice-bar strong {
-  margin: 0;
-  max-width: none;
-}
-
-.notice-bar strong {
-  margin-right: 0.4rem;
-}
-
-.notice-bar p + p {
-  margin-top: 0.35rem;
 }
 
 /* ---------- 앱 소개 블록 (카드 대신 구분선만) ---------- */
@@ -1017,7 +988,6 @@ pre code {
   .tool-button,
   .filter-button,
   .notice,
-  .notice-bar,
   .edu-tools,
   .board-wrap {
     border: 2px solid ButtonText;
