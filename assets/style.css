@@ -740,6 +740,28 @@ blockquote.motto p {
   margin-top: 1.8rem;
 }
 
+/* ---------- 글 본문 삽화 ---------- */
+.post figure {
+  margin: 1.6rem 0;
+}
+
+.post figure img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 34rem;
+  border: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+
+.post figcaption {
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
 /* ---------- 대화문 ---------- */
 .dialogue {
   margin: 0 0 1.05rem;

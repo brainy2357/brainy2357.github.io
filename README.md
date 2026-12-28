@@ -39,6 +39,7 @@ brainy-blog/
 │   │                                      텍스트 포털형 단일 컬럼·한 줄 번호 메뉴·번호|분류|제목|날짜 게시판 표
 │   ├── a11y.js                            테마 전환, 글자 크기 3단계, 작은 화면 게시판 표 역할 전환, aria-live 안내 (의존성 없음)
 │   ├── edu.js                             교육자료 분류 거르기·검색어 거르기, 결과 건수 aria-live 안내, 0건이면 표를 숨기고 표 밖 상태 안내 표시
+│   ├── images/                            글 본문 삽화 (2026-12-28-ep03-mulhoe.png·ep03-gelato.png·ep03-jeongdongjin.png — 3편 AI 생성 참고 이미지 3장)
 │   ├── favicon.svg                        세 번째 렌즈 파비콘 (SVG, 세 겹 렌즈 표식)
 │   ├── favicon-16.png                     파비콘 16×16 PNG
 │   ├── favicon-32.png                     파비콘 32×32 PNG
@@ -211,3 +212,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-27: 넓은마을(web.kbuwel.or.kr)·소리샘(sorisem.net)식 텍스트 포털 디자인으로 개편 — 좌측 사이드바·카드·2단 레이아웃을 걷어내고 단일 컬럼, 한 줄 번호 메뉴(`1. 홈 | 2. 전체 글 | 3. 앱과 도구 | 4. 소개 | 5. 교육자료`), `본문으로 바로 가기`·`메뉴로 바로 가기` 두 스킵 링크, 홈·글 목록·교육자료 게시판을 `번호 | 분류 | 제목 | 날짜` 표로 통일. `add_edu.py`·`check_site.py`·README를 새 레이아웃에 맞게 고침
 - 2026-12-27: 모바일 VoiceOver·TalkBack 개선 3건 — ① 40rem 이하에서 게시판 표를 한 건씩 카드로 전환(분류·날짜 한 줄 → 제목 링크 → 한 줄 설명, 번호·열 머리글 숨김, `a11y.js`가 `role="presentation"`으로 표 역할 해제) ② 머리글의 화면 표시 설정 4버튼을 `<details class="display-settings">` [화면 설정] 하나로 접음 ③ 교육자료 빈 결과 안내를 표 밖 `#edu-empty` 상태 영역으로 분리하고 0건이면 표를 숨김. `add_edu.py`·`edu.js`·`check_site.py`에 반영
 - 2026-12-28: 3편 「나감이랑 성탄절 겨울바다, 강릉·정동진 당일치기」 정식 발행 (`posts/2026-12-28-gangneung-jeongdongjin-daytrip.html`) — 민이랑 나감이 첫 글. 홈·글 목록(민이랑 나감이 게시판 신설)·`feed.xml`·`sitemap.xml` 반영, 2편 하단에 다음 글 링크 추가
+- 2026-12-28: 3편 본문에 AI 생성 수채화 참고 삽화 3장(`<figure>`/`<figcaption>`) 추가 — `assets/images/2026-12-28-ep03-mulhoe.png`·`ep03-gelato.png`·`ep03-jeongdongjin.png`, `style.css`에 본문 삽화 최소 스타일(`max-width: 100%; height: auto` 등) 추가
