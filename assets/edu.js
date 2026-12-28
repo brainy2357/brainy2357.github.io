@@ -77,12 +77,15 @@
     }
 
     var total = rows.length;
-    if (shown === total) {
-      countEl.textContent =
-        "전체 " + total + "건을 모두 보여 주고 있습니다.";
-    } else {
-      countEl.textContent =
-        "전체 " + total + "건 중 " + shown + "건을 보여 주고 있습니다.";
+    var message =
+      shown === total
+        ? "전체 " + total + "건을 모두 보여 주고 있습니다."
+        : "전체 " + total + "건 중 " + shown + "건을 보여 주고 있습니다.";
+    /* 처음 열 때 이미 같은 문구가 적혀 있으면 다시 넣지 않는다.
+       같은 글자를 다시 넣어도 화면낭독기의 aria-live 안내가 울려
+       첫 제목 읽기를 끊칠 수 있기 때문이다. */
+    if (countEl.textContent !== message) {
+      countEl.textContent = message;
     }
   }
 

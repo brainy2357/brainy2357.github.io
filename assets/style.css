@@ -883,6 +883,8 @@ html.js .edu-tools {
 
 .edu-search input {
   font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
   max-width: 30rem;
   min-height: 2.9rem;
@@ -1053,6 +1055,30 @@ pre code {
   .nav-list a {
     padding: 0.4rem 0.55rem;
     font-size: 0.98rem;
+  }
+
+  /* 분류 버튼은 손가락으로 누르기 쉽게 사이를 넓히고, 안내 링크도
+     최소 44px 높이의 터치 영역을 둔다 */
+  .filter-list {
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .post-nav p {
+    margin-bottom: 0.5rem;
+  }
+
+  .post-nav a,
+  .footer-links a,
+  .category-filter a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 0;
+  }
+
+  .footer-links {
+    gap: 0.35rem 1.25rem;
   }
 
   /* 게시판: 좁은 화면에서는 표 대신 한 건씩 카드로 쌓는다.

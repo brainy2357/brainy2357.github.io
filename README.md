@@ -27,7 +27,7 @@ brainy-blog/
 ├── edu/
 │   ├── index.html                         교육자료 게시판 (분류 거르기·검색어 입력·게시판형 목록 표)
 │   ├── 2026-12-26-brainy-cleaner-guide.html  교육자료 1호 (Brainy Cleaner 화면낭독기·키보드 사용 안내)
-│   ├── how-to-upload.html                 교육자료 올리는 방법 안내 (운영자용)
+│   ├── how-to-upload.html                 교육자료 올리는 방법 안내 (운영자용 — 게시판에 링크하지 않고 noindex·사이트맵 제외)
 │   ├── _template.html                     새 교육자료 HTML 페이지 템플릿 (밑줄로 시작해 공개 페이지 검사에서 제외)
 │   ├── materials.json                     교육자료 목록 데이터 (제목·분류·날짜·형식·주소·한 줄 설명·검색어)
 │   └── files/                             올린 PDF·문서 파일이 복사되는 폴더 (첫 파일을 올리면 생김)
@@ -60,7 +60,7 @@ brainy-blog/
 
 1. 건너뛰기 링크 두 개(`본문으로 바로 가기` → `#main-content`, `메뉴로 바로 가기` → `#site-menu`) → `aria-live` 안내 영역
 2. `<header class="site-header">`: 사이트 이름·한 줄 소개와 **[화면 설정] 접이식 버튼**(`<details class="display-settings">` 기본 접힘, 펼치면 고대비 다크 모드와 글자 크기 기본/크게/아주 크게 버튼)이 한 줄에 있고, 그 아래 `<nav class="main-nav" id="site-menu" aria-label="주요 메뉴">`에 한 줄 번호 메뉴 `1. 홈 | 2. 전체 글 | 3. 앱과 도구 | 4. 소개 | 5. 교육자료`를 둡니다. 번호(`1.`~`5.`)는 화면에만 보이고 스크린리더에는 링크 이름만 읽히게 `aria-hidden="true"`를 붙이고, 현재 페이지에만 `aria-current="page"`를 줍니다. **교육자료는 언제나 마지막(5번)**입니다.
-3. `<div class="container single">` 안에 `<main id="main-content" tabindex="-1">` 하나만 둡니다(단일 컬럼, `<aside>` 사이드바 없음). 게시판은 `<table class="board-table">`로 `번호 | 분류 | 제목 | 날짜` 열 머리글(`<th scope="col">`)을 두고, 한 줄 설명·문서 형식은 제목 아래 `row-summary`에 붙입니다. **작은 화면(40rem 이하)에서는 같은 표가 CSS로 한 건씩 카드 모양으로 쌓입니다** — `col-num`과 `col-date`는 숨기고 `thead`는 visually-hidden, 제목 링크는 최소 44px 터치 영역, 분류 칸 안의 `<span class="cat-date-mobile">, YYYY년 M월 D일</span>`이 분류 옆에 붙어 `분류, 날짜 → 제목 링크 → 한 줄 설명` 세 번으로 읽힙니다. `a11y.js`는 이 폭에서 표에 `role="presentation"`, `thead`에 `aria-hidden="true"`를 주어 PC의 표 탐색을 유지하면서 모바일 VoiceOver·TalkBack에서는 표 셀 탐색 없이 카드 순서대로 읽히게 합니다. 홈 본문은 `최신 글 → 공개 앱·도구 → 세 가지 이야기 → 교육자료` 순서이고, **교육자료 섹션이 홈의 마지막 섹션**입니다. 카테고리 메뉴(`<nav aria-label="카테고리 메뉴">`)는 글 목록(`posts/index.html`) 안에만 있습니다.
+3. `<div class="container single">` 안에 `<main id="main-content" tabindex="-1">` 하나만 둡니다(단일 컬럼, `<aside>` 사이드바 없음). 게시판은 `<table class="board-table">`로 `번호 | 분류 | 제목 | 날짜` 열 머리글(`<th scope="col">`)을 두고, 한 줄 설명·문서 형식은 제목 아래 `row-summary`에 붙입니다. **작은 화면(40rem 이하)에서는 같은 표가 CSS로 한 건씩 카드 모양으로 쌓입니다** — `col-num`과 `col-date`는 숨기고 `thead`는 visually-hidden, 제목 링크는 최소 44px 터치 영역, 분류 칸 안의 `<span class="cat-date-mobile"><span aria-hidden="true">, </span>YYYY년 M월 D일</span>`이 분류 옆에 붙어 `분류, 날짜 → 제목 링크 → 한 줄 설명` 세 번으로 읽힙니다(쉼표는 눈으로만 보이고 낭독에는 넣지 않음). `a11y.js`는 이 폭에서 표에 `role="presentation"`, `thead`에 `aria-hidden="true"`, `tbody`에 `role="list"`, 각 행에 `role="listitem"`, 칸에 `role="none"`을 주어 PC의 표 탐색을 유지하면서 모바일 VoiceOver·TalkBack에서는 목록의 항목 하나씩 카드 순서대로 읽히고 목록 탐색으로 건너뛸 수 있게 합니다. 홈 본문은 `최신 글 → 공개 앱·도구 → 세 가지 이야기 → 교육자료` 순서이고, **교육자료 섹션이 홈의 마지막 섹션**입니다. 카테고리 메뉴(`<nav aria-label="카테고리 메뉴">`)는 글 목록(`posts/index.html`) 안에만 있습니다.
 4. 글 상세 페이지는 제목·분류·메타 한 줄 → 구분선 → 본문 → 이전/다음 글·목록으로 돌아가기 링크만 둡니다.
 5. `<footer class="site-footer">`: 공개 문의(`mailto:brainy2357@gmail.com`)와 GitHub Issues 링크, `이 페이지 맨 위로 이동` 링크
 
@@ -96,7 +96,7 @@ python3 -m http.server 8000 --directory brainy-blog
    - 본문의 `[플레이스홀더: ...]`, `[확인 필요: ...]`를 모두 실제 내용으로 바꾸고, 템플릿 안내 상자(`<p class="notice">`)가 있으면 지웁니다. 공개 페이지에 대괄호 자리표시가 남으면 `check_site.py`가 오류로 잡습니다.
    - 제목 계층은 `h1` 하나 → `h2` → `h3` 순서를 지키고, 단계를 건너뛰지 않습니다.
 3. **목록 반영**
-   - `posts/index.html`: 해당 카테고리 게시판 표(`board-table`) 맨 위에 새 행 추가, 번호는 전체 글 수 기준 내림차순, 위쪽 문구와 카테고리 메뉴의 `(n편)` 수정. 분류 칸(`col-cat`)에는 작은 화면용 날짜 `<span class="cat-date-mobile">, YYYY년 M월 D일</span>`을 꼭 붙입니다(빠지면 `check_site.py`가 오류로 잡음)
+   - `posts/index.html`: 해당 카테고리 게시판 표(`board-table`) 맨 위에 새 행 추가, 번호는 전체 글 수 기준 내림차순, 위쪽 문구와 카테고리 메뉴의 `(n편)` 수정. 분류 칸(`col-cat`)에는 작은 화면용 날짜 `<span class="cat-date-mobile"><span aria-hidden="true">, </span>YYYY년 M월 D일</span>`을 꼭 붙입니다(빠지면 `check_site.py`가 오류로 잡음)
    - `index.html`: "최신 글" 게시판 표 맨 위에 새 행 추가, 나머지 행 번호를 1씩 올리고 "전체 글 목록 보기 (현재 n편)" 수정(같은 `cat-date-mobile` 포함)
 4. **피드와 사이트맵 반영**
    - `feed.xml`: `<entry>` 추가, 맨 위 `<updated>` 날짜 수정
@@ -108,7 +108,7 @@ python3 -m http.server 8000 --directory brainy-blog
 
 ## 교육자료 올리기 (`/edu/`)
 
-교육자료 게시판은 `edu/index.html` 한 곳에서 목록을 보여 주고, 자료 정보는 `edu/materials.json`에 모아 둡니다. 목록 표(`EDU_LIST_START`~`EDU_LIST_END`, `번호 | 분류 | 제목 | 날짜`, 제목 아래에 `형식 · 한 줄 설명`)와 홈의 최신 교육자료 칸(`EDU_LATEST_START`~`EDU_LATEST_END`, 같은 형식의 표)은 `tools/add_edu.py`가 다시 그립니다. 검색·분류 거르기 결과가 0건일 때는 `assets/edu.js`가 표(`.board-wrap`)를 숨기고 표 밖의 상태 안내 `<p id="edu-empty" class="edu-empty" role="status" aria-live="polite" hidden>`를 보여 줍니다(표 안에 안내 행을 넣지 않음).
+교육자료 게시판은 `edu/index.html` 한 곳에서 목록을 보여 주고, 자료 정보는 `edu/materials.json`에 모아 둡니다. 게시판 첫 화면에는 소개 한 문장과 자료 목록만 두고, 자료를 올리는 방법·원칙 같은 운영자용 안내 문구는 넣지 않습니다(자료는 운영자가 직접 올림). 목록 표(`EDU_LIST_START`~`EDU_LIST_END`, `번호 | 분류 | 제목 | 날짜`, 제목 아래에 `형식 · 한 줄 설명`)와 홈의 최신 교육자료 칸(`EDU_LATEST_START`~`EDU_LATEST_END`, 같은 형식의 표)은 `tools/add_edu.py`가 다시 그립니다. 검색·분류 거르기 결과가 0건일 때는 `assets/edu.js`가 표(`.board-wrap`)를 숨기고 표 밖의 상태 안내 `<p id="edu-empty" class="edu-empty" role="status" aria-live="polite" hidden>`를 보여 줍니다(표 안에 안내 행을 넣지 않음).
 
 분류는 `AI 활용`, `접근성·보조기기`, `개발·도구`, `기타` 네 가지입니다.
 
@@ -134,7 +134,7 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 
 ### 방법 3 — 피클에게 맡기기
 
-피클 앱 대화창에 파일이나 내용을 주고 "교육자료 게시판에 올려 줘"라고 말하면 분류와 요약을 정해 같은 방식으로 등록하고 점검·배포까지 마칩니다. 자세한 안내는 게시판의 `edu/how-to-upload.html`에도 있습니다.
+피클 앱 대화창에 파일이나 내용을 주고 "교육자료 게시판에 올려 줘"라고 말하면 분류와 요약을 정해 같은 방식으로 등록하고 점검·배포까지 마칩니다. 운영자용 세부 안내 `edu/how-to-upload.html`은 파일로 남겨 두지만 공개 게시판에서는 링크하지 않고(`edu/index.html`), 검색에서도 숨깁니다(`<meta name="robots" content="noindex">`, `sitemap.xml` 제외).
 
 ### 올리기 전 확인
 
@@ -221,3 +221,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-28: 공지모아 Windows 별도 GitHub Pages 소개 페이지 링크 제거 — `apps/index.html`의 `#app-noticemoa`에서 별도 소개 페이지 링크를 빼고 v1.3.0 실행 파일 바로 받기·최신 버전 배포 페이지·GitHub 저장소 링크만 유지
 - 2026-12-28: 공지모아 소개 섹션(`apps/index.html`의 `#app-noticemoa`)을 Brainy Cleaner 소개 페이지와 같은 짜임으로 개편 — 한눈에 보기, Android 앱(주요 기능·지원과 접근성·설치·개인정보처리방침·출시 기록), 공지모아 Windows v1.3.0(어떤 프로그램인가요·지원 환경·주요 기능·내려받기와 처음 실행하기·SHA-256·키보드·화면낭독기 사용 안내·확인한 범위·알려진 제한·업데이트·데이터 저장과 개인정보·프로그램 없애기·소스 코드·라이선스), 문의와 의견 보내기로 나눔. `assets/style.css`에 `#app-noticemoa` 안 h3·h4 모양 규칙 추가, `apps/brainy-cleaner/index.html`은 그대로 둠
 - 2026-12-28: 공지모아 소개 섹션(`apps/index.html`의 `#app-noticemoa`)을 핵심 위주로 간결하게 압축 — 17개 h4 소절과 한눈에 보기를 걷어내고 `Android 앱: 공지모아`·`Windows 프로그램: 공지모아 v1.3.0`·`문의` 세 h3 아래 짧은 요약과 목록으로 재구성(본문 분량 약 절반, 4,867자/원문 10,087자). 링크·버전·SHA-256 값·사실은 그대로 유지, `apps/brainy-cleaner/index.html`은 그대로 둠
+- 2026-12-29: 교육자료 게시판(`edu/index.html`) 정리 — 방문자에게 필요 없는 올리기 원칙·안내 두 문단(‘화면낭독기와 키보드로 따라 할 수 있도록…’, ‘처음 보셨나요? …’)을 걷어내고 소개 한 문장과 자료 목록만 남김. 표 설명(caption)을 “교육자료 목록 — 최신 자료부터. 제목 아래에 문서 형식과 한 줄 설명이 있습니다.”로 다듬고, 메타 설명에서도 올리기 원칙 문구 제거. 홈 교육자료 소개에서도 “화면낭독기와 키보드로 따라 할 수 있도록 간결한 HTML 문서로 올립니다.” 문장 삭제. 운영자용 `edu/how-to-upload.html`은 파일로 유지하되 게시판 링크를 빼고 `noindex`·`sitemap.xml` 제외(README에만 참고). 모바일 VoiceOver·TalkBack 개선 — 작은 화면 게시판을 `role="list"`/`listitem` 목록 구조로 읽히게 하고(칸은 `role="none"`), 작은 화면 날짜 앞 쉼표를 `aria-hidden`으로 눈에만 보이게 하며, 분류 버튼 간격 확대·게시글 아래 이동 링크·바닥글 링크 터치 영역 44px·검색칸 iOS 기본 모양 제거. `add_edu.py`·`check_site.py`·`accessibility-checklist.md` 반영

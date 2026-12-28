@@ -123,6 +123,8 @@ def row_html(material, number):
     분류 칸 안의 span.cat-date-mobile은 작은 화면(카드 모양)에서만 보이는 날짜다.
     PC의 표 모양에서는 숨겨져 날짜 칸(col-date)이 따로 읽히고,
     작은 화면에서는 분류와 날짜가 한 줄로 읽히도록 한다.
+    분류와 날짜 사이의 쉼표는 눈으로만 구분하도록 aria-hidden 안에 두어
+    화면낭독기가 읽지 않게 한다.
     """
     category = material["category"]
     code = CATEGORY_CODES[category]
@@ -130,7 +132,7 @@ def row_html(material, number):
     sub = html.escape(summary_line(material), quote=True)
     href = html.escape(material["href"], quote=True)
     date = html.escape(material["date"], quote=True)
-    date_mobile = html.escape(", " + korean_date(material["date"]), quote=True)
+    date_mobile = html.escape(korean_date(material["date"]), quote=True)
     keywords = html.escape(
         ("%s %s %s" % (material.get("keywords", ""), category, material.get("format", ""))).lower(),
         quote=True,
@@ -138,7 +140,7 @@ def row_html(material, number):
     return (
         '<tr data-category="%s" data-keywords="%s">\n'
         '  <td class="col-num">%d</td>\n'
-        '  <td class="col-cat"><span class="badge">%s</span><span class="cat-date-mobile">%s</span></td>\n'
+        '  <td class="col-cat"><span class="badge">%s</span><span class="cat-date-mobile"><span aria-hidden="true">, </span>%s</span></td>\n'
         '  <td class="col-title"><a href="%s">%s</a><span class="row-summary">%s</span></td>\n'
         '  <td class="col-date"><time datetime="%s">%s</time></td>\n'
         "</tr>"
@@ -173,11 +175,11 @@ def render_latest(materials, link_prefix="edu/"):
     ]
     for i, m in enumerate(latest):
         date = html.escape(m["date"], quote=True)
-        date_mobile = html.escape(", " + korean_date(m["date"]), quote=True)
+        date_mobile = html.escape(korean_date(m["date"]), quote=True)
         lines.append('            <tr>')
         lines.append('              <td class="col-num">%d</td>' % (total - i))
         lines.append(
-            '              <td class="col-cat"><span class="badge">%s</span><span class="cat-date-mobile">%s</span></td>'
+            '              <td class="col-cat"><span class="badge">%s</span><span class="cat-date-mobile"><span aria-hidden="true">, </span>%s</span></td>'
             % (html.escape(m["category"], quote=True), date_mobile)
         )
         lines.append(

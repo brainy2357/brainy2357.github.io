@@ -20,7 +20,9 @@
     머리글의 화면 설정 접이식 묶음(<details class="display-settings">, 기본 접힘), 작은 화면 카드용 분류·날짜
   · 교육자료: edu/materials.json ↔ edu/index.html 목록 표 일치, 분류 거르기 버튼·검색 입력·건수 안내,
     빈 결과 안내(#edu-empty)가 표 밖에 있는지, 번호·분류·제목·날짜 표 열, edu.js,
-    feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
+    공개 게시판에 올리기 안내 문구·링크(how-to-upload.html)가 없는지, 운영자용 how-to-upload.html의
+    noindex 메타와 사이트맵 제외, 작은 화면 날짜 쉼표의 aria-hidden 처리, 작은 화면 목록(list/listitem)
+    역할 전환(a11y.js), feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
   · 파일: .nojekyll, 필수 파일, 파비콘·OG 이미지, feed.xml(Atom), sitemap.xml, robots.txt
   · 개인정보: 개인 이메일(@gmail.com, @naver.com)·휴대폰 번호 패턴이 없는지
     (단, 운영자가 공개 문의 창구로 지정한 brainy2357@gmail.com만 허용)
@@ -442,6 +444,11 @@ def main():
         if '<div class="display-tools js-tools"' in p.raw_text:
             err(tag + '화면 표시 설정 버튼이 접이식 묶음 밖(display-tools js-tools)에 따로 있음')
 
+        # 4.6) 운영자용 올리기 안내 페이지는 검색에서 숨긴다(noindex, 게시판에 링크하지 않음)
+        if rel == "edu/how-to-upload.html":
+            if "noindex" not in p.metas.get("robots", ""):
+                err(tag + '운영자용 안내 페이지에 <meta name="robots" content="noindex">가 없음')
+
         # 5) 랜드마크·단일 컬럼 레이아웃
         if not p.main_attrs:
             err(tag + "<main> 없음")
@@ -502,6 +509,10 @@ def main():
             if cat_count != mobile_date_count:
                 err(tag + "게시판 행의 분류 칸에 작은 화면용 날짜(span.cat-date-mobile)가 빠짐: 분류 칸 %d개 / 날짜 %d개" % (
                     cat_count, mobile_date_count))
+            hidden_comma_count = main_html.count('<span class="cat-date-mobile"><span aria-hidden="true">, </span>')
+            if hidden_comma_count != cat_count:
+                err(tag + "게시판 행의 작은 화면용 날짜 앞 쉼표가 aria-hidden 안에 있지 않음: 분류 칸 %d개 / aria-hidden 쉼표 %d개" % (
+                    cat_count, hidden_comma_count))
         if rel == "index.html":
             main_match = re.search(r"<main\b.*?</main>", p.raw_text, re.S)
             section_labels = re.findall(r'<section\b[^>]*aria-labelledby="([^"]+)"', main_match.group(0)) if main_match else []
@@ -706,7 +717,7 @@ def main():
     if os.path.isfile(js_path):
         with open(js_path, "r", encoding="utf-8") as fh:
             js = fh.read()
-        for needle in ["third-lens-theme", "third-lens-text-size", 'setAttribute("aria-pressed"', "prefers-color-scheme: dark", "a11y-status", "table.board-table", '"presentation"', "max-width: 40rem"]:
+        for needle in ["third-lens-theme", "third-lens-text-size", 'setAttribute("aria-pressed"', "prefers-color-scheme: dark", "a11y-status", "table.board-table", '"presentation"', 'setAttribute("role", "list")', '"listitem"', '"none"', "max-width: 40rem"]:
             if needle not in js:
                 err("a11y.js에 필요한 코드 없음: " + needle)
         if "eval(" in js:
@@ -791,6 +802,15 @@ def main():
         if edu_cat_count != edu_mobile_date_count:
             err("edu/index.html 목록 행의 분류 칸에 작은 화면용 날짜(span.cat-date-mobile)가 빠짐: 분류 칸 %d개 / 날짜 %d개" % (
                 edu_cat_count, edu_mobile_date_count))
+        edu_hidden_comma_count = edu_text.count('<span class="cat-date-mobile"><span aria-hidden="true">, </span>')
+        if edu_hidden_comma_count != edu_cat_count:
+            err("edu/index.html 목록 행의 작은 화면용 날짜 앞 쉼표가 aria-hidden 안에 있지 않음: 분류 칸 %d개 / aria-hidden 쉼표 %d개" % (
+                edu_cat_count, edu_hidden_comma_count))
+        if 'how-to-upload.html' in edu_text:
+            err("edu/index.html에 운영자용 올리기 안내 링크(how-to-upload.html)가 남아 있음 — 공개 게시판에서는 링크하지 않음")
+        for removed_text in ("화면낭독기와 키보드로 따라 할 수 있도록 자료는", "이 게시판에 자료를 올리는 방법은"):
+            if removed_text in edu_text:
+                err("edu/index.html에 정리해 뺀 올리기 안내 문구가 남아 있음: " + removed_text)
         row_count = len(re.findall(r'<tr data-category="', edu_text))
         if row_count != len(edu_materials):
             err("edu/index.html 목록 행 %d개가 edu/materials.json %d건과 다름 — python3 tools/add_edu.py render 로 다시 그리세요" % (row_count, len(edu_materials)))
@@ -857,6 +877,8 @@ def main():
             for required in [BASE_URL + "edu/", BASE_URL + "edu/2026-12-26-brainy-cleaner-guide.html"]:
                 if required not in locs:
                     err("sitemap.xml에 빠진 주소: " + required)
+            if any(loc.endswith("/edu/how-to-upload.html") for loc in locs):
+                err("sitemap.xml에 운영자용 edu/how-to-upload.html이 남아 있음 — 공개 목록에서 뺌")
             for item in edu_materials:
                 if isinstance(item, dict):
                     href = str(item.get("href", ""))
