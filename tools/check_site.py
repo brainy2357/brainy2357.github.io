@@ -24,6 +24,7 @@
     noindex 메타와 사이트맵 제외, 작은 화면 날짜 쉼표의 aria-hidden 처리, 작은 화면 목록(list/listitem)
     역할 전환(a11y.js), feed.xml·sitemap.xml의 /edu/ 반영 (밑줄로 시작하는 edu/_template.html은 검사 제외)
   · 파일: .nojekyll, 필수 파일, 파비콘·OG 이미지, feed.xml(Atom), sitemap.xml, robots.txt
+  · 검색엔진 소유확인: 구글·네이버 소유확인 HTML(OWNERSHIP_VERIFY_FILES)은 블로그 페이지가 아니므로 검사 제외
   · 개인정보: 개인 이메일(@gmail.com, @naver.com)·휴대폰 번호 패턴이 없는지
     (단, 운영자가 공개 문의 창구로 지정한 brainy2357@gmail.com만 허용)
 오류가 하나라도 있으면 종료 코드 1을 돌려줍니다.
@@ -47,6 +48,11 @@ PUBLIC_CONTACT_EMAIL = "brainy2357@gmail.com"
 ALLOWED_PUBLIC_EMAILS = {PUBLIC_CONTACT_EMAIL}
 # 정식 글로 곧바로 이동하는 안내 페이지 (og:title·og:url을 목적지 글 기준으로 둔다)
 REDIRECT_PAGES = {"posts/2026-12-25-third-lens-template.html"}
+# 검색엔진 소유확인 파일 (한 줄짜리 확인 문자열만 담긴 HTML이라 블로그 페이지 검사에서 뺀다)
+OWNERSHIP_VERIFY_FILES = {
+    "google3ca01c3306a859bb.html",        # Google Search Console
+    "navere60c691ce8c7b2700fb11c1cb4f3de86.html",  # 네이버 서치어드바이저
+}
 MAIN_NAV_PAGES = {"index.html", "posts/index.html", "edu/index.html", "apps/index.html", "about/index.html"}
 # 한 줄 번호 메뉴가 가리켜야 하는 페이지 (순서는 화면에 보이는 순서 — 교육자료가 마지막)
 MAIN_NAV_TARGETS = ["index.html", "posts/index.html", "apps/index.html", "about/index.html", "edu/index.html"]
@@ -305,7 +311,11 @@ def main():
                 # 밑줄로 시작하는 파일(edu/_template.html)은 복사해 쓰는 템플릿이라 공개 페이지 검사에서 뺀다.
                 if name.startswith("_"):
                     continue
-                html_pages.append(rel_to_root(os.path.join(dirpath, name)))
+                rel = rel_to_root(os.path.join(dirpath, name))
+                # 구글·네이버 검색엔진 소유확인 파일은 블로그 페이지가 아니라서 검사에서 뺀다.
+                if rel in OWNERSHIP_VERIFY_FILES:
+                    continue
+                html_pages.append(rel)
     html_pages.sort()
     pages = {}
     for rel in html_pages:
