@@ -8,7 +8,8 @@
     본문·메뉴 건너뛰기 링크 두 개, 랜드마크(main·nav·article), aria-current="page",
     aria-live 안내 영역, 버튼 type, 이미지 alt, 중복 id, tabindex 남용,
     내부 상대 링크·앵커 실존, 링크 이름(금지 문구), CSS·JS·피드 연결,
-    파비콘·apple-touch-icon 링크와 파일, Open Graph·Twitter Card 메타 태그,
+    파비콘·apple-touch-icon 링크와 파일, Open Graph·Twitter Card 메타 태그(글별 대표 이미지는
+    1200x630 PNG 실존 확인),
     접근성 문의 이메일 창구(mailto:brainy2357@gmail.com)
   · CSS: :focus-visible 3px 외곽선, prefers-color-scheme, prefers-reduced-motion,
     70ch 폭, line-height 1.75, 글자 크기 3단계, 색상 대비(WCAG AAA 7:1 지향),
@@ -285,6 +286,18 @@ def css_block_vars(css, selector_regex):
     return out
 
 
+def png_dimensions(path):
+    """PNG 파일 IHDR의 가로·세로 픽셀 크기. PNG가 아니거나 파일이 없으면 None."""
+    try:
+        with open(path, "rb") as fh:
+            head = fh.read(24)
+    except OSError:
+        return None
+    if len(head) < 24 or head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        return None
+    return (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big"))
+
+
 def main():
     errors = []
     warnings = []
@@ -397,8 +410,16 @@ def main():
             err(tag + "og:description 없음")
         elif rel not in REDIRECT_PAGES and og.get("og:description") != p.metas.get("description", ""):
             err(tag + "og:description이 meta description과 다름")
-        if og.get("og:image") != OG_IMAGE_URL:
-            err(tag + "og:image가 사이트 OG 이미지 주소가 아님: " + repr(og.get("og:image")))
+        og_image = og.get("og:image", "")
+        if og_image == OG_IMAGE_URL:
+            pass
+        elif og_image.startswith(BASE_URL):
+            # 글마다 대표 이미지를 따로 두는 경우: 사이트 안의 실제 1200x630 PNG 파일이어야 한다
+            img_path = os.path.join(ROOT, og_image[len(BASE_URL):])
+            if png_dimensions(img_path) != (1200, 630):
+                err(tag + "og:image 파일이 없거나 1200x630 PNG가 아님: " + repr(og_image))
+        else:
+            err(tag + "og:image가 사이트 이미지 주소가 아님: " + repr(og_image))
         if og.get("og:image:width") != "1200" or og.get("og:image:height") != "630":
             err(tag + "og:image:width/height(1200x630) 없음")
         if not og.get("og:image:alt", "").strip():
@@ -412,8 +433,8 @@ def main():
             err(tag + "twitter:title이 og:title과 다름")
         if p.metas.get("twitter:description") != og.get("og:description"):
             err(tag + "twitter:description이 og:description과 다름")
-        if p.metas.get("twitter:image") != OG_IMAGE_URL:
-            err(tag + "twitter:image가 사이트 OG 이미지 주소가 아님")
+        if p.metas.get("twitter:image") != og_image:
+            err(tag + "twitter:image가 og:image와 다름")
         if og_type == "article":
             pub = og.get("article:published_time", "")
             if not re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}([+-]\d{2}:\d{2}|Z)$", pub):
