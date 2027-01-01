@@ -227,3 +227,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2026-12-29: 홈(`index.html`) 상단 공지 배너 제거 — 공지모아 Windows v1.3.0·Brainy Cleaner v0.1.2·3편 새 글을 알리던 `div.notice-bar`(`role="note"`) 블록을 지워 바로 아래 `최신 글`·`공개 앱·도구` 섹션만 남김. 다른 페이지에서 쓰지 않는 `assets/style.css`의 `.notice-bar` 규칙·`--notice-bg` 변수·강제 색 대비 목록의 `.notice-bar`를 함께 걷어내고, README 폴더 구조 설명에서 공지 배너 문구를 뺌
 - 2027-01-01: Brainy Cleaner 0.1.10 공개 반영 — 소개 페이지(`apps/brainy-cleaner/index.html`)의 버전·내려받기 링크·탭 구성·단축키·인터넷 접속 안내·확인한 범위, 앱과 도구·홈의 버전 표기, `sitemap.xml`의 lastmod 갱신
 - 2027-01-01: Brainy Cleaner 0.2.0 공개 반영 — 소개 페이지의 버전·내려받기 링크·큰 파일 찾기 설명·확인한 범위, 앱과 도구·홈의 버전 표기 갱신
+- 2027-01-01: 교육자료 1호(`edu/2026-12-26-brainy-cleaner-guide.html`)를 0.2.0 기준으로 수정 — 탭 구성·단축키·정리 순서·주의할 점, `sitemap.xml`의 lastmod 갱신
