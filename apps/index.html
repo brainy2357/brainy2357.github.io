@@ -87,7 +87,7 @@
   <main id="main-content" tabindex="-1">
 
     <h1>앱과 도구</h1>
-    <p>직접 기획하고 만드는 앱과 프로그램입니다. 공개가 끝난 것부터 순서대로 GitHub 저장소와 사용 안내를 이 페이지에 연결합니다. 아래 상태는 2026년 12월 29일 기준입니다.</p>
+    <p>직접 기획하고 만드는 앱과 프로그램입니다. 공개가 끝난 것부터 순서대로 GitHub 저장소와 사용 안내를 이 페이지에 연결합니다. 아래 상태는 2027년 1월 1일 기준입니다.</p>
 
     <article class="app-card" id="app-brainy-cleaner">
       <h2>Brainy Cleaner</h2>
@@ -124,16 +124,56 @@
 
     <article class="app-card" id="app-brainy-ai">
       <h2>Brainy AI</h2>
-      <p class="status">상태: <span class="status-badge">공개 준비 중</span> (Windows)</p>
-      <p>Ollama 로컬 AI 채팅, Whisper 음성 변환, Voicebox 음성 생성을 한곳에서 쓰는 Windows용 로컬 AI 도구입니다.</p>
+      <p class="status">상태: <span class="status-badge">공개 중</span> (v1.4.3, Windows)</p>
+      <p>화면낭독기와 키보드로 쓸 수 있는 윈도우 10·11 64비트용 무료 로컬 AI 프로그램입니다. 인공지능 채팅, 음성을 글로 바꾸기, 글을 음성으로 바꾸기를 내 PC에서 실행하며, 2027년 1월 1일 GitHub에 처음 공개했습니다(v1.4.3, MIT 라이선스).</p>
+
       <h3 id="brainy-ai-features">주요 기능</h3>
       <ul>
-        <li>Ollama Local AI 채팅</li>
-        <li>Whisper 음성 변환</li>
-        <li>Voicebox 음성 생성</li>
-        <li>내 PC에서 실행하는 온디바이스 AI</li>
+        <li>채팅: Ollama로 설치한 인공지능 모델과 대화하고, PDF, DOCX, XLSX, PPTX, HWP, HWPX, 텍스트, 이미지 파일을 첨부해 질문하거나 요약합니다. 대화는 TXT 파일로 저장합니다.</li>
+        <li>음성을 글로 바꾸기: Whisper로 음성·영상 파일 12가지 형식의 말소리를 TXT 파일로 바꾸고, 바꾼 글로 회의록을 만듭니다.</li>
+        <li>글을 음성으로 바꾸기: Voicebox로 입력한 글을 복제 음성으로 읽어 WAV 또는 MP3 파일로 저장합니다(한국어, 영어, 일본어, 중국어).</li>
+        <li>관리: 필요한 프로그램과 모델이 준비되었는지 “구동 준비 상태” 창에서 확인하고 설치, 모델 받기, 업데이트, 제거를 합니다.</li>
       </ul>
-      <p>GitHub 저장소가 공개되면 이곳에서 저장소 링크를 안내합니다.</p>
+
+      <h3 id="brainy-ai-requirements">따로 필요한 것</h3>
+      <p>모델과 외부 프로그램은 배포 파일에 들어 있지 않으며, 쓰려는 기능에 필요한 것만 프로그램의 “구동 준비 상태” 창에서 준비합니다.</p>
+      <ul>
+        <li>채팅과 회의록 작성: Ollama와 채팅 모델(예: <code>gemma3:4b</code>)</li>
+        <li>음성을 글로 바꾸기: Whisper 모델(tiny 약 75MB, base 약 145MB, small 약 480MB(기본값), medium 약 1.5GB, large-v3 약 3.1GB). 엔진은 프로그램에 들어 있고, 모델은 처음 쓸 때 받을지 묻습니다.</li>
+        <li>글을 음성으로 바꾸기: Voicebox, 음성 생성 모델(약 1.2GB~8GB), 복제 음성(3초~30초 음성 샘플과 대본)</li>
+      </ul>
+
+      <h3 id="brainy-ai-download">내려받기와 실행</h3>
+      <p><a class="download-link" href="https://github.com/brainy2357/brainy-ai/releases/download/v1.4.3/BrainyAI-1.4.3.zip">Brainy AI v1.4.3 내려받기 (ZIP 파일, 약 107.6MB)</a></p>
+      <ul>
+        <li><a href="https://github.com/brainy2357/brainy-ai/releases/latest">Brainy AI 최신 버전 배포 페이지</a></li>
+        <li><a href="https://github.com/brainy2357/brainy-ai/releases/tag/v1.4.3">Brainy AI v1.4.3 배포 페이지</a></li>
+        <li><a href="https://github.com/brainy2357/brainy-ai/releases/download/v1.4.3/SHA256SUMS.txt">SHA256SUMS.txt (SHA-256 값 목록)</a></li>
+        <li><a href="https://github.com/brainy2357/brainy-ai/releases/download/v1.4.3/THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt (제3자 구성 요소 라이선스 고지)</a></li>
+      </ul>
+      <p>설치 과정이 없습니다. ZIP 파일의 압축을 풀고 그 안의 <code>Brainy AI</code> 폴더에서 <code>Brainy AI.exe</code>를 실행합니다. ZIP 안에서 바로 실행하면 작동하지 않으며 관리자 권한은 필요하지 않습니다. <code>Brainy AI.exe</code>는 같은 폴더의 <code>_internal</code> 폴더가 있어야 하므로 옮길 때는 폴더를 통째로 옮깁니다.</p>
+      <p>내려받은 ZIP 파일이 바뀌지 않았는지 확인하려면 PowerShell에서 <code>Get-FileHash .\BrainyAI-1.4.3.zip</code>을 실행하고, 나온 값을 배포 페이지에 적힌 SHA256 값과 비교합니다.</p>
+      <pre><code>6B6B3A43466A4EE69989584B96E1ADE2DC2260BF109D07FFB56FAB3A29E1E3C0</code></pre>
+
+      <h3 id="brainy-ai-tested">확인한 것과 아직 확인하지 못한 것</h3>
+      <ul>
+        <li>확인한 것: 윈도우 11(빌드 26300)에서 배포 파일을 만들어 압축을 풀어 실행, 자동 테스트 220개 통과, 음성·영상 형식 12가지 모두 읽기</li>
+        <li>아직 확인하지 못한 것: 윈도우 10과 다른 윈도우 11 버전에서의 동작, 센스리더·NVDA·내레이터가 실제로 읽는 소리, NVIDIA 그래픽 카드를 쓰는 음성 변환, 프로그램 안에서 Ollama나 Voicebox의 새 버전을 실제로 설치한 결과, Ollama와 Voicebox가 없는 PC에서 처음 준비하는 과정</li>
+      </ul>
+
+      <h3 id="brainy-ai-caution">사용할 때 주의할 점</h3>
+      <ul>
+        <li>윈도우 10 또는 11, 64비트에서 쓰며 저장 공간은 프로그램에 약 300MB, 모델은 따로 받아 수십 MB에서 수 GB가 필요합니다. 프로그램과 모델을 받을 때와 새 버전을 확인할 때 인터넷 연결이 필요합니다.</li>
+        <li>“Windows의 PC 보호” 창이 뜨면 “추가 정보”를 누른 뒤 “실행”을 누릅니다. 코드 서명이 없어 경고가 뜰 수 있으니 이 페이지나 GitHub 배포 페이지에서 받은 파일만 실행합니다.</li>
+        <li>인공지능의 답변, 변환한 글, 회의록은 틀릴 수 있으니 중요한 내용은 원문에서 확인합니다. 대화는 자동으로 저장되지 않아 새 대화를 시작하거나 프로그램을 끝내면 지워지므로, 남기려면 Ctrl+S로 저장합니다.</li>
+        <li>음성 복제에는 본인의 음성이나 허락받은 음성만 씁니다. 모델마다 이용 조건이 다르며, 예를 들어 채팅 모델 <code>exaone3.5</code>는 비상업적 용도로만 쓸 수 있습니다.</li>
+        <li>사용자 정보를 수집하지 않으며 광고나 이용 분석 기능이 없습니다. 채팅, 음성 변환, 음성 생성은 내 PC에서 처리하지만, Ollama의 클라우드 모델을 고르면 대화 내용이 Ollama 서버로 전송되며 쓰기 전에 먼저 묻습니다.</li>
+        <li>글자가 없는 스캔 PDF, 문서 속 그림의 글자, 수식은 읽지 못하며 DOC, RTF, XLS, PPT 파일은 DOCX, XLSX, PPTX로 저장한 뒤 첨부해야 합니다. 화면은 한국어만 지원하고, 프로그램 자체의 새 버전을 알려 주거나 설치하는 기능은 없습니다.</li>
+      </ul>
+
+      <h3 id="brainy-ai-links">저장소와 문의</h3>
+      <p>소스 코드는 MIT 라이선스로 <a href="https://github.com/brainy2357/brainy-ai">Brainy AI GitHub 저장소</a>에 공개되어 있습니다(<a href="https://github.com/brainy2357/brainy-ai/blob/main/README.md">README</a>). 프로그램에서 F1 키를 누르거나 배포 파일에 들어 있는 <code>사용 설명서.txt</code>에서 자세한 사용법과 단축키를 볼 수 있습니다.</p>
+      <p>오류 신고와 제안은 이메일 <a href="mailto:brainy2357@gmail.com">brainy2357@gmail.com</a> 또는 <a href="https://github.com/brainy2357/brainy-ai/issues">Brainy AI GitHub Issues</a>로 보내 주세요. 윈도우 버전, 화면낭독기 이름, 문제가 생긴 탭을 적어 주시면 도움이 됩니다. GitHub Issues는 누구나 볼 수 있으므로 개인정보는 적지 마세요.</p>
     </article>
 
     <article class="app-card" id="app-noticemoa">
@@ -179,7 +219,7 @@
     <h2>앱 공개 현황</h2>
     <ol>
       <li><a href="brainy-cleaner/index.html">Brainy Cleaner — 무료 Windows PC 관리·정리 도구 (v0.1.2, 2026년 12월 26일 공개, 사용법과 내려받기)</a></li>
-      <li>Brainy AI — Ollama·Whisper·Voicebox 로컬 AI 도구 (공개 준비 중)</li>
+      <li><a href="#app-brainy-ai">Brainy AI — Ollama·Whisper·Voicebox 로컬 AI 도구 (v1.4.3, 2027년 1월 1일 공개)</a></li>
       <li><a href="#app-noticemoa">공지모아 — 정식 출시 (Android 앱, 2026년 12월 25일) / 공개 중 (Windows v1.3.0, 2026년 12월 28일)</a></li>
     </ol>
 
