@@ -32,6 +32,7 @@ brainy-blog/
 │   ├── materials.json                     교육자료 목록 데이터 (제목·분류·날짜·형식·주소·한 줄 설명·검색어)
 │   └── files/                             올린 PDF·문서 파일이 복사되는 폴더 (첫 파일을 올리면 생김)
 ├── apps/index.html                        앱·도구 소개 (Brainy Cleaner, Brainy AI, 공지모아 Android·Windows)
+├── apps/noticemoa/index.html               공지모아 Android·Windows 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
 ├── apps/brainy-cleaner/index.html          Brainy Cleaner 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
 ├── apps/brainy-ai/index.html               Brainy AI 사용법과 내려받기 (새 버전 공개 때 버전·링크·용량 수정)
 ├── about/index.html                       소개: 민이, 나감이, 접근성 선언, 이메일·GitHub 문의 창구
@@ -230,3 +231,4 @@ python3 tools/add_edu.py add --title "자료 제목" --category "접근성·보�
 - 2027-01-01: Brainy Cleaner 0.2.0 공개 반영 — 소개 페이지의 버전·내려받기 링크·큰 파일 찾기 설명·확인한 범위, 앱과 도구·홈의 버전 표기 갱신
 - 2027-01-01: 교육자료 1호(`edu/2026-12-26-brainy-cleaner-guide.html`)를 0.2.0 기준으로 수정 — 탭 구성·단축키·정리 순서·주의할 점, `sitemap.xml`의 lastmod 갱신
 - 2027-01-02: Brainy AI 1.4.5 공개 반영과 소개 페이지(`apps/brainy-ai/index.html`) 추가 — 앱과 도구의 Brainy AI 소개를 간추려 새 페이지로 연결, 홈의 버전 표기와 링크, `sitemap.xml` 갱신
+- 2027-01-02: 공지모아 Windows 1.4.0 공개 반영과 소개 페이지(`apps/noticemoa/index.html`) 추가 — Brainy Cleaner 소개 페이지와 같은 짜임으로 Android·Windows 버전을 함께 안내, 앱과 도구의 공지모아 소개를 간추려 새 페이지로 연결, 홈의 버전 표기와 링크, `sitemap.xml` 갱신
